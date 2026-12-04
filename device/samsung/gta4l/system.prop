@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# Provenance: reconstructed from the public TWRP 3.7.1_12 gta4l image
+# (SourceForge spider-team); device/samsung/gta4l/system.prop block.
+# See CREDITS.md and docs/provenance.md.
+
+# Gatekeeper, Encryption
+fbe.metadata.wrappedkey=true
+vendor.gatekeeper.disable_spu=true
+keymaster_ver=4.0
+# Platform
+ro.display.series=Samsung Galaxy Tab A7 2020
+ro.board.platform=bengal
+ro.boot.bootdevice=4744000.sdhci
+sys.usb.controller=4e00000.dwc3
+# FUSE passthrough
+persist.sys.fuse.passthrough.enable=true
+# Crypto
+ro.crypto.metadata_init_delete_all_keys.enabled=false
+ro.crypto.volume.metadata.method=dm-default-key
+ro.crypto.dm_default_key.options_format.version=2
+ro.security.keystore.keytype=sakm,gak
+ro.hardware.keystore=mdfpp
+ro.hardware.gatekeeper=mdfpp
+# USB
+vendor.usb.use_ffs_mtp=1
+persist.sys.usb.config=mtp,adb
+persist.sys.isUsbOtgEnabled=true
+# Dynamic Partitions
+ro.boot.dynamic_partitions=true
+# Charger suspend
+ro.charger.enable_suspend=1
+# ADB
+ro.adb.secure=0

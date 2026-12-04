@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: Apache-2.0
+# Provenance: original workflow; the build pattern is based on
+# YFMARCO-Dev/YFMARCO_Recoverys_Builder (447d16bf989f) and uses
+# rokibhasansagar/slimhub_actions and pierotofy/set-swap-space.
+# See CREDITS.md.
+
+name: Build TWRP gta4l
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_artifact:
+        description: 'Upload the built recovery image (private repo only)'
+        required: false
+        default: false
+        type: boolean
+      tw_device_version:
+        description: 'TW_DEVICE_VERSION string'
+        required: false
+        default: gta4l
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: twrp-gta4l-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUILD_USERNAME: android-build
+  BUILD_HOSTNAME: build-host
+  ALLOW_MISSING_DEPENDENCIES: "true"
+  TWRP_DIR: ${{ github.workspace }}/twrp-12.1
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - gta4l
+          - gta4lwifi
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 20
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache cpio curl flex g++-multilib \
+            gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev \
+            lib32readline-dev lib32z1-dev libelf-dev liblz4-tool \
+            libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 \
+            libxml2-utils lzop pngcrush rsync schedtool squashfs-tools \
+            unzip xsltproc zip zlib1g-dev openssl
+
+      - name: Install OpenJDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+
+      - name: Fetch and verify the reference image
+        run: scripts/fetch-reference.sh
+
+      - name: Import reference components
+        run: scripts/import-reference.sh
+
+      - name: Fetch TWRP 12.1 sources
+        run: scripts/fetch-twrp.sh
+
+      - name: Build recovery
+        env:
+          VARIANT: ${{ matrix.variant }}
+          TW_DEVICE_VERSION: ${{ inputs.tw_device_version }}
+        run: scripts/build.sh
+
+      - name: Upload full artifacts
+        if: ${{ inputs.upload_artifact }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-${{ matrix.variant }}
+          if-no-files-found: error
+          path: |
+            out/images/twrp-${{ matrix.variant }}.img
+            out/images/twrp-3.7.1_12-0-${{ matrix.variant }}.img.tar
+            out/images/twrp-3.7.1_12-0-${{ matrix.variant }}.img.tar.md5
+            out/manifest-pinned.xml
+            out/verify-reference.txt
+            CREDITS.md
+            NOTICE
+
+      - name: Upload provenance only
+        if: ${{ !inputs.upload_artifact }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: provenance-${{ matrix.variant }}
+          if-no-files-found: warn
+          path: |
+            out/manifest-pinned.xml
+            out/verify-reference.txt
+            CREDITS.md
+            NOTICE

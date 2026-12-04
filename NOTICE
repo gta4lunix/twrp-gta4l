@@ -1,0 +1,41 @@
+SPDX-License-Identifier: Apache-2.0
+Provenance: original notice file; see CREDITS.md.
+
+TWRP gta4l reconstruction
+=========================
+
+This repository is an independent community reconstruction. It is not
+affiliated with Samsung Electronics, TeamWin Recovery Project, LineageOS,
+SourceForge, or the authors of the public TWRP gta4l port.
+
+Third-party components
+----------------------
+
+- Android Open Source Project (AOSP), including mkbootimg and the Android
+  build system (Apache-2.0), and avbtool.py (MIT).
+- TeamWin Recovery Project (TWRP), including bootable/recovery, vendor/twrp,
+  device/qcom/common and device/qcom/twrp-common. GPLv3 and Apache-2.0
+  components; see the upstream repositories.
+- LineageOS device configuration for gta4l. Apache-2.0.
+- Linux Foundation and Qualcomm recovery init/fstab files. BSD-3-Clause-style
+  license; original headers are retained.
+- Samsung stock kernel, DTB, DTBO, HAL blobs and touch firmware. The kernel is
+  GPLv2; the vendor blobs and firmware are proprietary. They are imported from
+  the owner's device or the public reference image and are not distributed in
+  this source repository.
+- The public TWRP 3.7.1_12 gta4l image published by the Spider Team project on
+  SourceForge. Used as the interoperability reference; not redistributed.
+
+Source and license details
+--------------------------
+
+See CREDITS.md for pinned revisions and docs/provenance.md for the file-level
+ledger. Upstream copyright and license headers are retained in the files that
+carry them.
+
+No warranty
+-----------
+
+The software is provided "as is", without warranty of any kind. Flashing a
+recovery image can brick a device or destroy data. You are responsible for
+your own device, backups and actions.

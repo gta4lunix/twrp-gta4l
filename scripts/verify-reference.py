@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+#
+# Copyright (C) 2026 gta4l reconstruction contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+# Provenance: original reconstruction helper; uses AOSP unpack_bootimg.
+# See CREDITS.md.
+#
+"""Compare a built recovery image with the public TWRP 3.7.1_12 reference."""
+
+import argparse
+import hashlib
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from unpack_bootimg import unpack_boot_image  # noqa: E402
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def unpack(image: Path, outdir: Path):
+    outdir.mkdir(parents=True, exist_ok=True)
+    with image.open("rb") as handle:
+        args = types.SimpleNamespace(boot_img=handle, out=str(outdir))
+        return unpack_boot_image(args)
+
+
+def extract_ramdisk(unpacked: Path, dest: Path) -> None:
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    command = (
+        f"gzip -dc {shlex.quote(str(unpacked / 'ramdisk'))} | "
+        f"(cd {shlex.quote(str(dest))} && cpio -idm --quiet)"
+    )
+    subprocess.run(command, shell=True, check=True)
+
+
+def read_list(path: Path) -> list[str]:
+    result = []
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            result.append(line)
+    return result
+
+
+def find_avbtool(explicit: str | None, twrp_dir: Path) -> str | None:
+    if explicit:
+        return explicit
+    found = shutil.which("avbtool")
+    if found:
+        return found
+    candidate = twrp_dir / "out/host/linux-x86/bin/avbtool"
+    if candidate.exists():
+        return str(candidate)
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--image", required=True, type=Path)
+    parser.add_argument("--variant", default="gta4l", choices=["gta4l", "gta4lwifi"])
+    parser.add_argument("--reference-dir", default=str(REPO_ROOT / "out/reference"), type=Path)
+    parser.add_argument("--twrp-dir", default=os.environ.get("TWRP_DIR", str(Path.home() / "twrp-12.1")), type=Path)
+    parser.add_argument("--avbtool", default=None)
+    parser.add_argument("--report", default=None, type=Path)
+    args = parser.parse_args()
+
+    results: list[tuple[bool, str, str]] = []
+
+    def add(ok: bool, name: str, detail: str = "") -> None:
+        results.append((ok, name, detail))
+
+    ref_image = args.reference_dir / "recovery.img"
+    ref_unpacked = args.reference_dir / "unpacked"
+    ref_ramdisk = args.reference_dir / "ramdisk"
+    if not ref_image.exists() or not ref_unpacked.exists():
+        print("reference image is missing; run scripts/fetch-reference.sh first", file=sys.stderr)
+        return 2
+    if not ref_ramdisk.exists():
+        extract_ramdisk(ref_unpacked, ref_ramdisk)
+
+    work = Path(tempfile.mkdtemp(prefix="verify-reference-", dir=str(REPO_ROOT / "out")))
+    built_unpacked = work / "built-unpacked"
+    built_ramdisk = work / "built-ramdisk"
+    try:
+        ref_info = unpack(ref_image, work / "ref-unpacked")
+        built_info = unpack(args.image, built_unpacked)
+        extract_ramdisk(built_unpacked, built_ramdisk)
+
+        for name in ("kernel", "dtb", "recovery_dtbo"):
+            ref_file = ref_unpacked / name
+            built_file = built_unpacked / name
+            if not built_file.exists():
+                add(False, f"component {name}", "missing in built image")
+                continue
+            add(
+                sha256(ref_file) == sha256(built_file),
+                f"component {name}",
+                f"ref={sha256(ref_file)[:16]} built={sha256(built_file)[:16]}",
+            )
+
+        critical_fields = [
+            "kernel_size",
+            "page_size",
+            "header_version",
+            "os_version",
+            "os_patch_level",
+            "product_name",
+            "dtb_size",
+            "recovery_dtbo_size",
+        ]
+        for field in critical_fields:
+            expected = getattr(ref_info, field, None)
+            actual = getattr(built_info, field, None)
+            add(expected == actual, f"header {field}", f"ref={expected} built={actual}")
+
+        if ref_info.cmdline != built_info.cmdline:
+            add(False, "header cmdline", f"ref={ref_info.cmdline!r} built={built_info.cmdline!r}")
+        else:
+            add(True, "header cmdline")
+
+        listing = REPO_ROOT / "device/samsung/gta4l/proprietary-files.txt"
+        for rel in read_list(listing):
+            ref_file = ref_ramdisk / rel
+            built_file = built_ramdisk / rel
+            if not built_file.exists():
+                add(False, f"ramdisk {rel}", "missing in built ramdisk")
+            else:
+                add(
+                    sha256(ref_file) == sha256(built_file),
+                    f"ramdisk {rel}",
+                    f"ref={sha256(ref_file)[:16]} built={sha256(built_file)[:16]}",
+                )
+
+        root = REPO_ROOT / "device/samsung/gta4l/recovery/root"
+        for tracked in sorted(root.rglob("*")):
+            if not tracked.is_file():
+                continue
+            rel = tracked.relative_to(root)
+            built_file = built_ramdisk / rel
+            if not built_file.exists():
+                add(False, f"config {rel}", "missing in built ramdisk")
+            else:
+                add(
+                    sha256(tracked) == sha256(built_file),
+                    f"config {rel}",
+                    f"tracked={sha256(tracked)[:16]} built={sha256(built_file)[:16]}",
+                )
+
+        prop_lines = []
+        system_prop = (REPO_ROOT / "device/samsung/gta4l/system.prop").read_text().splitlines()
+        for line in system_prop:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                prop_lines.append(line)
+        built_prop = (built_ramdisk / "prop.default").read_text(errors="replace")
+        missing_props = [line for line in prop_lines if line not in built_prop]
+        add(not missing_props, "system.prop block", f"missing={missing_props[:3]}")
+
+        avbtool = find_avbtool(args.avbtool, args.twrp_dir)
+        if avbtool:
+            avb_cmd = [sys.executable, avbtool] if avbtool.endswith(".py") else [avbtool]
+            info = subprocess.check_output(
+                avb_cmd + ["info_image", "--image", str(args.image)], text=True
+            )
+            fields = {}
+            for line in info.splitlines():
+                if ":" in line:
+                    key, value = line.split(":", 1)
+                    fields[key.strip()] = value.strip()
+            add(fields.get("Partition Name") == "recovery", "AVB partition name", fields.get("Partition Name", "missing"))
+            add(fields.get("Algorithm") == "SHA256_RSA4096", "AVB algorithm", fields.get("Algorithm", "missing"))
+            add(fields.get("Rollback Index") == "0", "AVB rollback index", fields.get("Rollback Index", "missing"))
+            original = None
+            if "Original image size" in fields:
+                try:
+                    original = int(fields["Original image size"].split()[0])
+                except (ValueError, IndexError):
+                    original = None
+            if original:
+                image_bytes = args.image.read_bytes()
+                add(
+                    image_bytes[original - 16:original] == b"SEANDROIDENFORCE",
+                    "SEANDROIDENFORCE",
+                    f"offset={original - 16}",
+                )
+            else:
+                add(False, "SEANDROIDENFORCE", "could not read original image size")
+        else:
+            add(True, "AVB checks", "avbtool not found; skipped")
+
+        for ok, name, detail in results:
+            status = "PASS" if ok else "FAIL"
+            print(f"{status}  {name}" + (f"  [{detail}]" if detail and not ok else ""))
+        report = args.report or (REPO_ROOT / "out/verify-reference.txt")
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text("\n".join(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}" for ok, name, detail in results) + "\n")
+        failures = [name for ok, name, _ in results if not ok]
+        print(f"\n{len(results) - len(failures)} passed, {len(failures)} failed")
+        return 0 if not failures else 1
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

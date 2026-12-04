@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Provenance: original reconstruction file; see CREDITS.md.
+
+out/
+reference/
+device-dump/
+local.mk
+
+# Imported prebuilts (keep the explanatory README)
+device/samsung/gta4l/prebuilt/*
+!device/samsung/gta4l/prebuilt/README.md
+
+# Imported proprietary blobs and firmware
+device/samsung/gta4l/recovery/root/vendor/
+device/samsung/gta4l/recovery/root/system/bin/
+device/samsung/gta4l/recovery/root/system/lib64/
+device/samsung/gta4l/recovery/root/system/etc/init/
+device/samsung/gta4l/recovery/root/system/etc/vintf/
+
+# Build outputs and reference material
+*.img
+*.tar
+*.tar.gz
+*.tgz
+*.tar.md5
+*.zip
+*.log
+manifest-pinned.xml
+
+# Editor and Python artifacts
+.idea/
+.DS_Store
+__pycache__/
+*.pyc
