@@ -9,14 +9,14 @@
 # public TWRP 3.7.1_12 image. See CREDITS.md and docs/provenance.md.
 #
 
-AVBTOOL_PY := $(DEVICE_PATH)/tools/avbtool.py
-AVBTOOL := python3 $(AVBTOOL_PY)
+GTA4L_AVBTOOL_PY := $(DEVICE_PATH)/tools/avbtool.py
+GTA4L_AVBTOOL := python3 $(GTA4L_AVBTOOL_PY)
 
-$(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_FILES) $(BOOTIMAGE_EXTRA_DEPS) $(AVBTOOL_PY)
+$(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_FILES) $(BOOTIMAGE_EXTRA_DEPS) $(GTA4L_AVBTOOL_PY)
 	$(call pretty,"Target boot image: $@")
 	$(hide) $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_ARGS) $(INTERNAL_MKBOOTIMG_VERSION_ARGS) $(BOARD_MKBOOTIMG_ARGS) --output $@
 	$(hide) printf 'SEANDROIDENFORCE' >> $@
-	$(hide) $(AVBTOOL) add_hash_footer \
+	$(hide) $(GTA4L_AVBTOOL) add_hash_footer \
 		--image $@ \
 		--partition_size $(BOARD_BOOTIMAGE_PARTITION_SIZE) \
 		--partition_name boot \
@@ -28,11 +28,11 @@ $(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_FILES) $(BOOTIM
 	$(hide) $(call assert-max-image-size,$@,$(BOARD_BOOTIMAGE_PARTITION_SIZE),raw)
 	@echo "Made boot image: $@"
 
-$(INSTALLED_RECOVERYIMAGE_TARGET): $(MKBOOTIMG) $(recovery_ramdisk) $(recovery_kernel) $(RECOVERYIMAGE_EXTRA_DEPS) $(AVBTOOL_PY)
+$(INSTALLED_RECOVERYIMAGE_TARGET): $(MKBOOTIMG) $(recovery_ramdisk) $(recovery_kernel) $(RECOVERYIMAGE_EXTRA_DEPS) $(GTA4L_AVBTOOL_PY)
 	@echo "----- Making recovery image ------"
 	$(hide) $(MKBOOTIMG) $(INTERNAL_RECOVERYIMAGE_ARGS) $(INTERNAL_MKBOOTIMG_VERSION_ARGS) $(BOARD_MKBOOTIMG_ARGS) --output $@
 	$(hide) printf 'SEANDROIDENFORCE' >> $@
-	$(hide) $(AVBTOOL) add_hash_footer \
+	$(hide) $(GTA4L_AVBTOOL) add_hash_footer \
 		--image $@ \
 		--partition_size $(BOARD_RECOVERYIMAGE_PARTITION_SIZE) \
 		--partition_name recovery \
