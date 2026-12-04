@@ -55,10 +55,14 @@ export LC_ALL=C
 export ALLOW_MISSING_DEPENDENCIES=true
 
 cd "$TWRP_DIR"
+# AOSP envsetup/lunch reference variables that may be unset. Keep nounset off
+# for the build environment; errexit still stops on a failed command.
+set +u
 # shellcheck disable=SC1091
 . build/envsetup.sh
 lunch "twrp_${VARIANT}-eng"
 mka recoveryimage -j"$JOBS"
+set -u
 
 PRODUCT_OUT="$TWRP_DIR/out/target/product/gta4l"
 [ -f "$PRODUCT_OUT/recovery.img" ] || die "build did not produce $PRODUCT_OUT/recovery.img"
