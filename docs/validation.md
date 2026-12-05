@@ -240,6 +240,28 @@ destroy it. The filter and fstab path are shared with the tested UniXNU mode.
 The tablet was left in TWRP on `a01c1c6f…`, with no APFS mounts active and
 the original RECOVERY backup still held on the control host.
 
+## SystemOS dyld cache verification (2026-12-06)
+
+SystemOS was mounted read-only at `/apfs_systemos` with
+`-s 0x16a600000 -v 0`. The two caches used by the payload's text fixups were
+hashed on the device:
+
+| File | Size | SHA-256 |
+|---|---|---|
+| `dyld_shared_cache_arm64.17` | 115,261,440 | `327888d1dffcb0041c836b533f295ceb8c87b70f4698d009636d11b88ef7c7d3` |
+| `dyld_shared_cache_arm64.11` | 111,951,872 | `52a53135221ec94a15404877d57de51031e08451fc7daf0bc94bc19fe22a7ce6` |
+
+Both hashes match the host 21H461 extraction. At offset `0x2b5fc7c`,
+`.17` contains `28 00 79 1e e8 27 00 29 48 93 1a 90 08 a9 47 f9` (the setter
+bytes `2800791e`); `.11` contains `20 00 20 d4 01 73 27 90 21 24 45 f9 30 69
+27 d0` at the same offset. This confirms the device runs the same stock caches
+the payload was patched against.
+
+The OS/SystemOS mounts do not contain the unified logs, crash reports or
+`com.apple.iokit.IOMobileGraphicsFamily` preference; those live on Data. They
+therefore cannot show whether the E6 setter fired. That still needs the
+E5-style seed + page-overlay reconstruction after a boot.
+
 ## Device write (2026-12-05)
 
 - Target: `gta4l`, running TWRP recovery, battery 100%.
