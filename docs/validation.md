@@ -171,6 +171,21 @@ recovery succeeded. Both public artifacts were downloaded and deleted.
   unwrap or extract the APFS container (or provide a loop offset) before
   mounting; this is a wrapper-format issue, not an APFS driver failure.
 
+## APFS driver patch validation (host, 2026-12-05)
+
+The modified `apfs-fuse` was built on the host against the FUSE 2 API with the
+`libfuse-lite` headers and mounted the 32 MB UniXNU `OwnerData` fixture:
+
+- `apfs-fuse -o ro -s 0 -v 0 owner-data-32.cdr /tmp/apfs-host-test` returned 0
+  while the FUSE mount stayed live; `root/` and `private-dir/` were readable.
+  This confirms the recovery daemonization helper returns control to the
+  caller without ending the FUSE session.
+- A copy of the fixture with a 4 KiB prefix mounted with `-s 0x1000`, confirming
+  the base-0 hexadecimal offset parsing.
+- `df`/`statfs` reported a 32 MiB filesystem with 4096-byte blocks, so TWRP's
+  startup size scan can mount and unmount the volumes.
+- After `umount`, no `apfs-fuse` process remained.
+
 ## Device write (2026-12-05)
 
 - Target: `gta4l`, running TWRP recovery, battery 100%.

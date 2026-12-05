@@ -235,9 +235,9 @@ def main() -> int:
         recovery_binary = built_ramdisk / "system/bin/recovery"
         recovery_bytes = recovery_binary.read_bytes() if recovery_binary.is_file() else b""
         add(
-            b"SHNGROOT" in recovery_bytes and b"apfs_offset=" in recovery_bytes,
+            b"APFS dual-mode" in recovery_bytes and b"read-only APFS" in recovery_bytes,
             "APFS dual-mode recovery code",
-            "missing SHNGROOT or apfs_offset strings",
+            "missing dual-mode log strings",
         )
 
         ref_lib = ref_ramdisk / "system/lib64/libminuitwrp.so"
