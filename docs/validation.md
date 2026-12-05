@@ -186,6 +186,60 @@ The modified `apfs-fuse` was built on the host against the FUSE 2 API with the
   startup size scan can mount and unmount the volumes.
 - After `umount`, no `apfs-fuse` process remained.
 
+## Dual-mode APFS Mount UI build (2026-12-05)
+
+Run [47546134160](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47546134160)
+on commit `017c6f2` built both variants with the dual-mode Mount entries:
+
+| Variant | Image SHA-256 | Odin tar SHA-256 | Checks |
+|---|---|---|---|
+| `gta4l` | `9e5b65ee9f2b2e9a5c675d3555bfc0ed0cdede038b1748782793e2f14075ad0c` | `dedc3fbc8bbd4ef5c4679cd63b0fe93fc30da3439ce23e1714f3322393c87f20` | 236 passed, 0 failed |
+| `gta4lwifi` | `90fa776848ab3b8a96d6b091d39323fe198691a5b62c5d1f99491ac856ec8be8` | `9e15e11bef7385ebd57e602442dca7458c15142d5a0dbe3e44fee3dbe91560f8` | 236 passed, 0 failed |
+
+Both images are 100,663,296 bytes. The verifier confirms the two top-level
+APFS fstab entries, the executable `system/bin/apfs-fuse`, and the dual-mode
+log strings in the recovery binary. Both public artifacts were downloaded and
+deleted.
+
+The `gta4l` image was written to RECOVERY:
+
+- Image range SHA-256: `9e5b65ee…` (matches the built image).
+- Full RECOVERY partition: `a01c1c6f65aef9354b0ce8738781e1b97bcec5870bc053efd4fbe8fe8db3ac85`.
+- EFS, `sec_efs` and userdata hashes were unchanged from the pre-flash
+  baseline; userdata was never written.
+
+## Dual-mode APFS Mount UI test (2026-12-05)
+
+After rebooting into the new recovery with the current UniXNU userdata:
+
+- Detection selected UniXNU mode from the `SHNGROOT` magic and logged
+  `APFS dual-mode: UniXNU userdata at ...`, then hid `/storage` and `/data`.
+- The two entries parsed as `/apfs_os` and `/apfs_systemos` with
+  `apfs_offset=0x104400`/`apfs_volume=0` and
+  `apfs_offset=0x16a600000`/`apfs_volume=0`.
+- The startup size scan mounted both read-only through the new mount branch:
+  `/system/bin/apfs-fuse -o ro -s 0x104400 -v 0 ... /apfs_os` and the
+  SystemOS equivalent. The partition log reports both as
+  `Can_Be_Mounted IsPresent Ignore_Blkid Mount_Read_Only`, with sizes
+  5796 MB and 3150 MB.
+- The Mount page opened (`Set page: 'mount'`). The live Mount_By_Path path,
+  which the Mount checkboxes use, mounted each volume read-only:
+  `fuse (ro,relatime,...)`. The OS root listed `private-dir/` and `root/`;
+  SystemOS listed `private-dir/` and `root/`. A write attempt failed with
+  `Read-only file system`. Unmounting succeeded and no `apfs-fuse` daemon
+  remained.
+- `/data` and `/storage` are absent from the mountable set; no decrypt page
+  was shown and no `/data` mount error was logged. TWRP session settings use
+  `/tmp`.
+- The Data store has no entry and was not touched.
+
+Android `/data` mode was not hardware-tested because no Android f2fs/ext4
+userdata image was available; overwriting the only UniXNU userdata would
+destroy it. The filter and fstab path are shared with the tested UniXNU mode.
+
+The tablet was left in TWRP on `a01c1c6f…`, with no APFS mounts active and
+the original RECOVERY backup still held on the control host.
+
 ## Device write (2026-12-05)
 
 - Target: `gta4l`, running TWRP recovery, battery 100%.
