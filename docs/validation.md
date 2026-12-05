@@ -262,6 +262,28 @@ The OS/SystemOS mounts do not contain the unified logs, crash reports or
 therefore cannot show whether the E6 setter fired. That still needs the
 E5-style seed + page-overlay reconstruction after a boot.
 
+## UniXNU layout read (2026-12-06)
+
+The SHNGROOT header was read directly from userdata:
+
+- Magic `SHNGROOT`, version 2, root-image size `0x2339e5000` (9,455,947,776).
+- Records start at `0x18`, 0x80 bytes each. The OS record is at `0x100000`;
+  the SystemOS record is at `0x16a600000`. The `OS.vroot` and
+  `SystemOS.vroot` records are present after them.
+
+The OS container (GPT offset `+0x4400`, so `0x104400`) and the raw SystemOS
+container were read with the host `apfsutil`:
+
+| Volume | UUID | Role | Label | FileVault | Sealed |
+|---|---|---|---|---|---|
+| OS | `04769D26-2CA0-4825-B443-E2E5F88300F2` | System | `DawnUpdate21H461.J120J121J207J208OS` | No | No |
+| SystemOS | `8846FE78-2910-4297-AF97-D59BB6F8FC16` | No specific role | `DawnUpdate21H461.J120J121J207J208SystemCryptex` | No | Yes |
+
+Both mounted read-only at `/apfs_os` (`-s 0x104400`) and `/apfs_systemos`
+(`-s 0x16a600000`), listed `private-dir/` and `root/`, and unmounted cleanly.
+This matches the porting agent's layout table; no offsets, UUIDs, labels or
+encryption states changed.
+
 ## Device write (2026-12-05)
 
 - Target: `gta4l`, running TWRP recovery, battery 100%.
