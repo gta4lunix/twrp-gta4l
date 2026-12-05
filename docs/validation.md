@@ -93,5 +93,20 @@ on commit `dfd9732` built both variants:
 
 Both images are 100,663,296 bytes, carry `SEANDROIDENFORCE`, and use the
 reference AVB test key (`2597c218aae470a130f61162feaae70afd97f011`). Build
-user/host are the neutral `android-build` / `build-host`. They have not been
-flashed or booted; hardware validation is pending.
+user/host are the neutral `android-build` / `build-host`. The `gta4l` image
+has been written to RECOVERY; neither image has been booted, and hardware
+validation is still pending.
+
+## Device write (2026-12-05)
+
+- Target: `gta4l`, running TWRP recovery, battery 100%.
+- Preflight: the current RECOVERY full-partition hash matched the private
+  device dump; EFS and `sec_efs` hashes matched their saved backups.
+- Wrote `twrp-gta4l.img` (`86f8d7d72ba383b5b738cb7f3ca5510a7dee5c0a5386d8f19df7fe1e9a995712`,
+  100,663,296 bytes) to `/dev/block/by-name/recovery` with
+  `dd bs=4096 conv=fsync`.
+- Readback: the image range matched `86f8d7d7…`; the full 103,546,880-byte
+  partition matched `28d74dfb…`; EFS and `sec_efs` were unchanged.
+- The previous full partition was backed up and hash-verified before the write.
+- No reboot was issued. The new recovery becomes active only when the owner
+  boots recovery.
