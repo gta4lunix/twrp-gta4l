@@ -41,6 +41,11 @@ env:
   BUILD_HOSTNAME: build-host
   ALLOW_MISSING_DEPENDENCIES: "true"
   TWRP_DIR: ${{ github.workspace }}/twrp-12.1
+  USE_CCACHE: "1"
+  CCACHE_EXEC: /usr/bin/ccache
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_COMPRESS: "true"
+  CCACHE_MAXSIZE: "4G"
 
 jobs:
   setup:
@@ -97,6 +102,14 @@ jobs:
           distribution: zulu
           java-version: '8'
 
+      - name: Cache compiler output
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-${{ runner.os }}-
+
       - name: Cache the public reference image
         uses: actions/cache@v4
         with:
@@ -117,6 +130,10 @@ jobs:
           VARIANT: ${{ matrix.variant }}
           TW_DEVICE_VERSION: ${{ inputs.tw_device_version }}
         run: scripts/build.sh
+
+      - name: ccache statistics
+        if: always()
+        run: ccache -s || true
 
       - name: Upload full artifacts
         if: ${{ inputs.upload_artifact }}

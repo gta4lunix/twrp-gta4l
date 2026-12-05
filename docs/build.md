@@ -66,6 +66,10 @@ Run **Build TWRP gta4l** from the Actions tab. The workflow:
 vendor blobs. Enable it only in a private repository or after an explicit
 review.
 
+CI caches compiler output with `ccache` under `.ccache`; the first run primes
+the cache and later runs reuse unchanged objects. The public reference tar is
+cached separately by its SHA-256.
+
 ## Build metadata
 
 `scripts/build.sh` sets:
