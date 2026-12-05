@@ -56,3 +56,22 @@ mount is live, so TWRP's synchronous mount call returns. The same patch marks
 
 `scripts/verify-reference.py` checks that the built ramdisk contains an
 executable `system/bin/erofsfuse`.
+
+## Verification
+
+The `gta4l` image was tested with a small EROFS fixture on the tablet:
+
+```sh
+mkdir -p /mnt/erofs-test
+erofsfuse -o ro /tmp/erofs-test.img /mnt/erofs-test
+mount | grep erofs-test
+# erofsfuse on /mnt/erofs-test type fuse.erofsfuse (ro,...)
+cat /mnt/erofs-test/hello.txt
+umount /mnt/erofs-test
+```
+
+The root listed files and a symlink, the contents were readable, a write
+failed with `Read-only file system`, and unmounting left no daemon. `blkid`
+reports `TYPE="erofs"` for the fixture, which is how TWRP selects the erofs
+mount branch when the fstab lists both ext4 and erofs lines.
+

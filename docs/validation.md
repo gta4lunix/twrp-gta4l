@@ -306,23 +306,35 @@ detection still hides `/data` and `/storage` on the UniXNU userdata.
 
 ## EROFS build (2026-12-06)
 
-Run [47569017931](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47569017931)
-on commit `a4d18db` built both variants with the read-only EROFS FUSE driver:
+Run [47579896578](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47579896578)
+on commit `4c33bd2` built both variants with the read-only EROFS FUSE driver:
 
 | Variant | Image SHA-256 | Odin tar SHA-256 | Checks |
 |---|---|---|---|
-| `gta4l` | `439b8e52ad4c6daddb44afb4e35b561f8e61d068227c6188efbee6fd4c8054b5` | `1c0b2d76e5e2f23ff6062b272890e2deea71e1e1e5c140f8be993eebeddef185` | 237 passed, 0 failed |
-| `gta4lwifi` | `31c994e7372dc3127cd2b37aa83f024edd38e93f5e7d2553cac95e17dbdb833d` | `3c265ca7e88fc62a164f747892a3ea4691426991e6d22bf5991cfdfcc2c1abc2` | 237 passed, 0 failed |
+| `gta4l` | `8ccdfc374363a7f25dd74f409dea8c3351c3271ccf474dd402f8a29e2cc4ca6c` | `c97fcaacfe17683158ce8af9ade385f1937198f1d9100e30d6b23ec3731ffb46` | 237 passed, 0 failed |
+| `gta4lwifi` | `03f6be64cc42395a19bcacef27cac237975194872e7757f36f25f400868b4685` | `f5a0779380481ed2c3d9cae558d46159276b402d4a70c4ebccc57509852d169e` | 237 passed, 0 failed |
 
 Both images are 100,663,296 bytes. The verifier adds a check for an executable
-`system/bin/erofsfuse`; the kernel, DTB and DTBO are unchanged. EROFS is
-mounted read-only through the AOSP erofs-utils FUSE driver, so the stock
-kernel's missing `CONFIG_EROFS_FS` and forced module signatures do not block
-Android super logical partitions.
+`system/bin/erofsfuse`; the kernel, DTB and DTBO are unchanged. The `gta4l`
+image was written to RECOVERY: image range `8ccdfc37…`, full partition
+`4a43a8d418f1c7906b447e5100a41166213f2e81b0f15195976dad6e71d12b89`.
+EFS and `sec_efs` were unchanged.
 
-The `gta4l` image was built and verified. The tablet flash and driver test are
-pending because the control host holding the tablet's USB connection became
-unreachable after the build.
+The EROFS driver was tested on the tablet with a small EROFS fixture:
+
+- `/system/bin/erofsfuse -o ro /tmp/erofs-test.img /mnt/erofs-test` returned
+  and left `fuse.erofsfuse on /mnt/erofs-test type fuse.erofsfuse (ro,...)`.
+- The root listed `hello.txt`, `link.txt -> hello.txt` and `sub/nested.txt`;
+  all contents were readable.
+- A write attempt failed with `Read-only file system`; unmounting succeeded
+  and no `erofsfuse` daemon remained.
+- `blkid` identifies the fixture as `TYPE="erofs"`, so the mount branch keys
+  off `Current_File_System == "erofs"` and also handles fstab files that list
+  both ext4 and erofs for the same logical partition.
+
+The current Android super is ext4, so the full Mount-UI path against a real
+EROFS `system`/`vendor`/`product`/`odm` super remains to be exercised with an
+Android EROFS image. The driver and direct mount path are verified.
 
 ## Device write (2026-12-05)
 
