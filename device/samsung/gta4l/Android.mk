@@ -78,7 +78,9 @@ LOCAL_CFLAGS := \
     -DUSE_MMAP \
     -Wno-error \
     -Wno-unused-parameter \
-    -Wno-sign-compare
+    -Wno-sign-compare \
+    -fexceptions \
+    -frtti
 LOCAL_SHARED_LIBRARIES := libfuse-lite libz
 LOCAL_MODULE_PATH := $(TARGET_RECOVERY_ROOT_OUT)/system/bin
 include $(BUILD_EXECUTABLE)
