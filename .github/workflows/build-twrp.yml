@@ -17,7 +17,7 @@ on:
       tw_device_version:
         description: 'TW_DEVICE_VERSION string'
         required: false
-        default: gta4l
+        default: gta4lunix
         type: string
       variant:
         description: 'Device variant to build'

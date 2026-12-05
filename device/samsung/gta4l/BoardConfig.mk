@@ -181,7 +181,7 @@ TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 
 # TWRP
-TW_DEVICE_VERSION ?= gta4l
+TW_DEVICE_VERSION ?= gta4lunix
 TW_THEME := landscape_hdpi
 # The panel is natively 1200x2000. Rotate the 2000x1200 UI by 270 degrees and
 # apply the matching touch transforms; the public reference has the same
