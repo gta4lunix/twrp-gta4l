@@ -72,9 +72,9 @@ Uploads use one-day retention as a backstop:
 scripts/fetch-ci-image.sh --run <run-id>
 ```
 
-CI caches compiler output with `ccache` under `.ccache`; the first run primes
-the cache and later runs reuse unchanged objects. The public reference tar is
-cached separately by its SHA-256.
+CI caches compiler output with `ccache` under `twrp-12.1/out/ccache`; the
+first run primes the cache and later runs reuse unchanged objects. The public
+reference tar is cached separately by its SHA-256.
 
 ## Build metadata
 
