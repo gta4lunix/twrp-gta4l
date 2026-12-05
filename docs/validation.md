@@ -287,6 +287,23 @@ Both mounted read-only at `/apfs_os` (`-s 0x104400`) and `/apfs_systemos`
 This matches the porting agent's layout table; no offsets, UUIDs, labels or
 encryption states changed. No write, wipe or format was performed.
 
+## gta4lunix ID build (2026-12-06)
+
+Run [47554157103](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47554157103)
+on commit `97d028e` set `TW_DEVICE_VERSION=gta4lunix` and built both variants:
+
+| Variant | Image SHA-256 | Odin tar SHA-256 | Checks |
+|---|---|---|---|
+| `gta4l` | `0eb2ebe6526dc82522894d50455a3363918310c5df304b3d0fc9b55569812e7e` | `d6ec0f0b9adbcb75284e107aeecb1ac61bb794d158af396e340709a85ea0ff38` | 236 passed, 0 failed |
+| `gta4lwifi` | `24e4c6a9132e95c9b64cae3904f37fafba762967372ed4a2b09938e379a85e75` | `ed99e8881c37acce99978ba1d8d1735787fc21916d139b2c4eb9ada73d0ed5e6` | 236 passed, 0 failed |
+
+Both images are 100,663,296 bytes. The `gta4l` image was written to RECOVERY:
+image range `0eb2ebe6…`, full partition
+`723deaca880b20a16f0dc0ee711f514e2f34ac8c7fe93ded8535bcc76a6f0bab`.
+EFS and `sec_efs` were unchanged; userdata was not written. After rebooting,
+`ro.twrp.version` reports `3.7.1_12-gta4lunix`, and the APFS dual-mode
+detection still hides `/data` and `/storage` on the UniXNU userdata.
+
 ## Device write (2026-12-05)
 
 - Target: `gta4l`, running TWRP recovery, battery 100%.
