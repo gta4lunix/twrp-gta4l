@@ -49,6 +49,9 @@ PRODUCT_PACKAGES += \
 # scripts/fetch-apfs.sh and are not tracked.
 PRODUCT_PACKAGES += apfs-fuse
 
+# Read-only Android EROFS support through the AOSP erofs-utils FUSE driver.
+PRODUCT_PACKAGES += erofsfuse
+
 # QCOM decryption. These modules come from
 # TeamWin/android_device_qcom_twrp-common (android-12.1).
 PRODUCT_PACKAGES_ENG += \
