@@ -74,9 +74,24 @@ with explicit approval. The agent must not reboot or flash the tablet.
 - FBE/metadata decryption behaves as in the reference (test without wiping
   userdata).
 - Battery, charger and reboot menu behave normally.
-- The recovery version string is `3.7.1_12-0-<TW_DEVICE_VERSION>`.
+- The recovery version string is `3.7.1_12-<TW_DEVICE_VERSION>`.
 
 ## Privacy scan
 
 No built image is public by default. Review generated text config and any
 release artifact manually; vendor binaries may contain upstream build strings.
+
+## CI build result (2026-12-05)
+
+Run [47450138866](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47450138866)
+on commit `dfd9732` built both variants:
+
+| Variant | Reference checks | Image SHA-256 | Odin tar SHA-256 |
+|---|---|---|---|
+| `gta4l` | 224 passed, 0 failed | `86f8d7d72ba383b5b738cb7f3ca5510a7dee5c0a5386d8f19df7fe1e9a995712` | `8f43abbbbe6b217c3b1810e2cf886b00573dd80ecdaff000231d53376208da3f` |
+| `gta4lwifi` | 224 passed, 0 failed | `56ee6b0b18ecdfb9ca20678d94ead418fbc330ef037962bf47f6f2d4440fa1a7` | `31a94547b3b04aea4458a5a7be0057e99e6b941830f3530ec6a236f5f26978c3` |
+
+Both images are 100,663,296 bytes, carry `SEANDROIDENFORCE`, and use the
+reference AVB test key (`2597c218aae470a130f61162feaae70afd97f011`). Build
+user/host are the neutral `android-build` / `build-host`. They have not been
+flashed or booted; hardware validation is pending.
