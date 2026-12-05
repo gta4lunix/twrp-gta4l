@@ -220,6 +220,26 @@ def main() -> int:
             "missing" if apfs_meta is None else f"mode={apfs_meta[0] & 0o777:o}",
         )
 
+        flags_file = built_ramdisk / "system/etc/twrp.flags"
+        flags_text = flags_file.read_text(errors="replace") if flags_file.is_file() else ""
+        add(
+            "/apfs/OS" in flags_text
+            and "apfs_offset=0x104400" in flags_text
+            and "/apfs/SystemOS" in flags_text
+            and "apfs_offset=0x16a600000" in flags_text
+            and "/data" in flags_text,
+            "APFS dual-mode fstab entries",
+            "missing APFS or /data entry",
+        )
+
+        recovery_binary = built_ramdisk / "system/bin/recovery"
+        recovery_bytes = recovery_binary.read_bytes() if recovery_binary.is_file() else b""
+        add(
+            b"SHNGROOT" in recovery_bytes and b"apfs_offset=" in recovery_bytes,
+            "APFS dual-mode recovery code",
+            "missing SHNGROOT or apfs_offset strings",
+        )
+
         ref_lib = ref_ramdisk / "system/lib64/libminuitwrp.so"
         built_lib = built_ramdisk / "system/lib64/libminuitwrp.so"
         if ref_lib.is_file() and built_lib.is_file():

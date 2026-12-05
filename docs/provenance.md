@@ -48,6 +48,7 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `manifests/README.md` | Original reconstruction document | Apache-2.0 | Pinned manifest explanation |
 | `scripts/build.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
 | `patches/apfs-fuse/0001-twrp-libfuse-lite.patch` | Original modification for the TWRP recovery environment | GPL-2.0-or-later | Applies to apfs-fuse 66b86bd; includes the GPL modification notice |
+| `patches/twrp/0001-apfs-dual-mode.patch` | Original modification for the TWRP recovery environment | GPL-3.0-or-later | Applies to bootable/recovery 5c3d206a; includes the GPL modification notice |
 | `scripts/fetch-apfs.sh` | Original reconstruction helper | Apache-2.0 | Fetches pinned apfs-fuse sources and applies the tracked patch |
 | `scripts/fetch-ci-image.sh` | Original reconstruction helper | Apache-2.0 | Downloads a CI image and deletes the public artifact |
 | `scripts/fetch-reference.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |

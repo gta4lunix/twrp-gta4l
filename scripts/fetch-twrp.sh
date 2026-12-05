@@ -24,6 +24,8 @@ QCOM_COMMON_URL="https://github.com/TeamWin/android_device_qcom_common.git"
 QCOM_COMMON_COMMIT="2cf934339972feb6f711e5ad182b82157269c7f3"
 QCOM_TWRP_URL="https://github.com/TeamWin/android_device_qcom_twrp-common.git"
 QCOM_TWRP_COMMIT="98506f7919102378c8d52ee7d6a94a867f1b4c55"
+RECOVERY_URL="https://github.com/TeamWin/android_bootable_recovery.git"
+RECOVERY_COMMIT="5c3d206a5eeb3d446bcda8248a405a4b278bab5c"
 
 require_cmd git
 require_cmd curl
@@ -73,6 +75,18 @@ clone_at() {
 mkdir -p device/qcom
 clone_at "$QCOM_COMMON_URL" device/qcom/common "$QCOM_COMMON_COMMIT"
 clone_at "$QCOM_TWRP_URL" device/qcom/twrp-common "$QCOM_TWRP_COMMIT"
+
+# Pin the recovery project so the tracked APFS dual-mode patch applies to the
+# same partition.cpp/partitionmanager.cpp revision the patch was written for.
+# The manifest's remote is named TeamWin, so fetch by URL instead of a remote.
+if [ -d bootable/recovery/.git ]; then
+  if [ "$(git -C bootable/recovery rev-parse HEAD)" != "$RECOVERY_COMMIT" ]; then
+    git -C bootable/recovery fetch --depth=1 "$RECOVERY_URL" "$RECOVERY_COMMIT" >/dev/null 2>&1 || true
+    git -C bootable/recovery checkout --detach "$RECOVERY_COMMIT"
+  fi
+else
+  die "bootable/recovery is not a git checkout"
+fi
 
 mkdir -p "$REPO_ROOT/out"
 repo manifest -r -o "$REPO_ROOT/out/manifest-pinned.xml" >/dev/null

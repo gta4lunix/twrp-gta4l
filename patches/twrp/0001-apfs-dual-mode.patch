@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Provenance: original modification for the TWRP gta4l reconstruction.
+# Applies to TeamWin android_bootable_recovery
+# 5c3d206a5eeb3d446bcda8248a405a4b278bab5c.
+# The modified files keep their upstream GPL-3.0-or-later notices.
+
+diff --git a/partition.cpp b/partition.cpp
+index 184cb16..1f53bcd 100755
+--- a/partition.cpp
++++ b/partition.cpp
+@@ -16,6 +16,12 @@
+ 	along with TWRP.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
++/*
++ * Modified for the TWRP gta4l reconstruction, 2026-12-05: add read-only APFS
++ * mounts through apfs-fuse and keep them out of Wipe/Format. This file
++ * remains licensed under GPL-3.0-or-later.
++ */
++
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -1191,6 +1197,7 @@ bool TWPartition::Is_File_System(string File_System) {
+ 		File_System == "f2fs" ||
+ 		File_System == "erofs" ||
+ 		File_System == "squashfs" ||
++		File_System == "apfs" ||
+ 		File_System == "auto")
+ 		return true;
+ 	else
+@@ -1224,7 +1231,8 @@ bool TWPartition::Make_Dir(string Path, bool Display_Error) {
+ 
+ void TWPartition::Setup_File_System(bool Display_Error) {
+ 	Can_Be_Mounted = true;
+-	Can_Be_Wiped = true;
++	// APFS is read-only: never expose it in Wipe or Format.
++	Can_Be_Wiped = (Fstab_File_System != "apfs");
+ 
+ 	// Make the mount point folder if it doesn't exist
+ 	Make_Dir(Mount_Point, Display_Error);
+@@ -1583,6 +1591,21 @@ bool TWPartition::Is_File_System_Writable(void) {
+ 	return (access(test_path.c_str(), W_OK) == 0);
+ }
+ 
++static bool APFS_Read_Option(const string& options, const string& key, unsigned long long& value) {
++	size_t pos = 0;
++	while ((pos = options.find(key, pos)) != string::npos) {
++		if (pos == 0 || options[pos - 1] == ',') {
++			const char* start = options.c_str() + pos + key.size();
++			char* end = nullptr;
++			errno = 0;
++			value = strtoull(start, &end, 0);
++			return errno == 0 && end != start && (*end == ',' || *end == '\0');
++		}
++		pos += key.size();
++	}
++	return false;
++}
++
+ bool TWPartition::Mount(bool Display_Error) {
+ 	int exfat_mounted = 0;
+ 	unsigned int flags = Mount_Flags;
+@@ -1597,6 +1620,43 @@ bool TWPartition::Mount(bool Display_Error) {
+ 
+ 	// Check the current file system before mounting
+ 	Check_FS_Type();
++	if (Fstab_File_System == "apfs") {
++		// APFS entries carry the container offset and volume id in their
++		// fstab options. apfs-fuse daemonizes after a successful mount so
++		// this call returns while the read-only FUSE session keeps serving.
++		unsigned long long offset = 0;
++		unsigned long long volume = 0;
++		char offset_str[32];
++		char volume_str[32];
++
++		if (!APFS_Read_Option(Mount_Options, "apfs_offset=", offset)) {
++			LOGERR("APFS entry '%s' has no valid apfs_offset option\n", Mount_Point.c_str());
++			if (Display_Error)
++				gui_msg(Msg(msg::kError, "fail_mount=Failed to mount '{1}' ({2})")(Mount_Point)("missing apfs_offset"));
++			return false;
++		}
++		if (!APFS_Read_Option(Mount_Options, "apfs_volume=", volume))
++			volume = 0;
++
++		snprintf(offset_str, sizeof(offset_str), "0x%llx", offset);
++		snprintf(volume_str, sizeof(volume_str), "%llu", volume);
++		string cmd = "/system/bin/apfs-fuse -o ro -s " + string(offset_str) +
++			" -v " + string(volume_str) + " " + Actual_Block_Device + " " + Mount_Point;
++		LOGINFO("cmd: %s\n", cmd.c_str());
++		string result;
++		if (TWFunc::Exec_Cmd(cmd, result, false) != 0) {
++			LOGINFO("apfs-fuse failed to mount '%s': %s\n", Mount_Point.c_str(), result.c_str());
++			if (Display_Error)
++				gui_msg(Msg(msg::kError, "fail_mount=Failed to mount '{1}' ({2})")(Mount_Point)("apfs-fuse"));
++			return false;
++		}
++		if (!Is_Mounted()) {
++			LOGINFO("apfs-fuse reported success but '%s' is not mounted\n", Mount_Point.c_str());
++			return false;
++		}
++		LOGINFO("Mounted '%s' as read-only APFS\n", Mount_Point.c_str());
++		return true;
++	}
+ 	if (Current_File_System == "exfat" && TWFunc::Path_Exists("/system/bin/exfat-fuse")) {
+ 		string cmd = "/system/bin/exfat-fuse -o big_writes,max_read=131072,max_write=131072 " + Actual_Block_Device + " " + Mount_Point;
+ 		LOGINFO("cmd: %s\n", cmd.c_str());
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index 2766b4c..c8ff002 100755
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -16,6 +16,12 @@
+ 	along with TWRP.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
++/*
++ * Modified for the TWRP gta4l reconstruction, 2026-12-05: select the Android
++ * or UniXNU userdata partition set at startup. This file remains licensed
++ * under GPL-3.0-or-later.
++ */
++
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -263,6 +269,31 @@ void inline Process_Keymaster_Version(TWPartition *ven, bool Display_Error) {
+ 	android::base::SetProperty(TW_KEYMASTER_VERSION_PROP, version.c_str());
+ }
+ 
++static bool Userdata_Is_Unixnu() {
++	static const char* candidates[] = {
++		"/dev/block/bootdevice/by-name/userdata",
++		"/dev/block/by-name/userdata",
++	};
++	char magic[8];
++
++	for (const char* path : candidates) {
++		int fd = open(path, O_RDONLY | O_CLOEXEC);
++		if (fd < 0)
++			continue;
++		ssize_t got = read(fd, magic, sizeof(magic));
++		close(fd);
++		if (got == (ssize_t)sizeof(magic)) {
++			bool unixnu = memcmp(magic, "SHNGROOT", sizeof(magic)) == 0;
++			LOGINFO("APFS dual-mode: %s userdata at %s\n", unixnu ? "UniXNU" : "Android", path);
++			return unixnu;
++		}
++		LOGINFO("APFS dual-mode: short read on %s\n", path);
++		return false;
++	}
++	LOGINFO("APFS dual-mode: userdata not found, using Android mode\n");
++	return false;
++}
++
+ int TWPartitionManager::Process_Fstab(string Fstab_Filename, bool Display_Error, bool recovery_mode) {
+ 	FILE *fstabFile;
+ 	char fstab_line[MAX_FSTAB_LINE_LENGTH];
+@@ -440,6 +471,27 @@ clear:
+ 	if (recovery_mode)
+ 		Process_Keymaster_Version(ven, false);
+ 	if (ven) ven->UnMount(Display_Error);
++
++	// One recovery image serves both Android and UniXNU userdata. UniXNU
++	// userdata starts with the SHNGROOT wrapper, so hide the Android f2fs
++	// /data entry and its /storage view there. Android userdata keeps them
++	// and hides the read-only APFS entries. An unreadable or missing
++	// partition defaults to Android.
++	bool unixnu = Userdata_Is_Unixnu();
++	for (std::vector<TWPartition*>::iterator iter = Partitions.begin(); iter != Partitions.end();) {
++		bool hide = unixnu ? ((*iter)->Mount_Point == "/data" || (*iter)->Mount_Point == "/storage")
++		                   : ((*iter)->Fstab_File_System == "apfs");
++		if (hide) {
++			LOGINFO("APFS dual-mode: hiding '%s' (%s)\n",
++				(*iter)->Mount_Point.c_str(), (*iter)->Fstab_File_System.c_str());
++			TWPartition* part = *iter;
++			iter = Partitions.erase(iter);
++			delete part;
++		} else {
++			++iter;
++		}
++	}
++
+ 	return true;
+ }
+ 

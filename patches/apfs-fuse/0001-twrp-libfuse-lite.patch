@@ -4,25 +4,28 @@
 # The modified file keeps its upstream GPL-2.0-or-later notice.
 
 diff --git a/apfsfuse/ApfsFuse.cpp b/apfsfuse/ApfsFuse.cpp
-index bf01558..e073995 100644
+index bf01558..4a034f4 100644
 --- a/apfsfuse/ApfsFuse.cpp
 +++ b/apfsfuse/ApfsFuse.cpp
-@@ -17,6 +17,14 @@
+@@ -17,6 +17,17 @@
  	along with apfs-fuse.  If not, see <http://www.gnu.org/licenses/>.
  */
  
 +/*
 + * Modified for TWRP recovery by the gta4l reconstruction contributors,
 + * 2026-12-05. Changes: use the FUSE 2 low-level API provided by
-+ * libfuse-lite, flatten the FUSE include paths, and stay in the foreground
-+ * because recovery has no daemon supervision. This file remains licensed
-+ * under GPL-2.0-or-later.
++ * libfuse-lite, flatten the FUSE include paths, parse the container offset
++ * with strtoul(..., 0) so hexadecimal values work, and daemonize after a
++ * successful mount because TWRP expects the mount command to return. The
++ * daemonizing helper is recovery-specific because libfuse-lite does not
++ * provide fuse_daemonize(). This file remains licensed under
++ * GPL-2.0-or-later.
 + */
 +
  #ifdef USE_FUSE2
  #define FUSE_USE_VERSION 26
  #else
-@@ -25,8 +33,8 @@
+@@ -25,8 +36,8 @@
  
  #ifdef __linux__
  #ifdef USE_FUSE2
@@ -33,7 +36,7 @@ index bf01558..e073995 100644
  #else
  #include <fuse3/fuse.h>
  #include <fuse3/fuse_lowlevel.h>
-@@ -34,8 +42,8 @@
+@@ -34,14 +45,15 @@
  #include <unistd.h>
  #endif
  #ifdef __APPLE__
@@ -44,21 +47,132 @@ index bf01558..e073995 100644
  #endif
  
  #include <getopt.h>
-@@ -918,7 +926,7 @@ int main(int argc, char *argv[])
+ 
+ #include <sys/stat.h>
+ #include <sys/types.h>
++#include <fcntl.h>
+ 
+ #include <ApfsLib/ApfsContainer.h>
+ #include <ApfsLib/ApfsVolume.h>
+@@ -710,6 +722,71 @@ static int apfs_parse_fuse_opt(void *data, const char *arg, int key, struct fuse
+ 	return 1;
+ }
+ 
++/*
++ * Detach from the caller once the FUSE mount is live. TWRP runs the mount
++ * command synchronously, so the parent must return success while the child
++ * keeps serving the session. A pipe lets the parent report daemon setup
++ * failures instead of claiming a mount that will not be served.
++ */
++static int recovery_daemonize()
++{
++	int pipefd[2];
++	pid_t pid;
++	char status = 0;
++
++	if (pipe(pipefd) != 0)
++		return -1;
++
++	pid = fork();
++	if (pid < 0) {
++		close(pipefd[0]);
++		close(pipefd[1]);
++		return -1;
++	}
++	if (pid > 0) {
++		ssize_t n;
++
++		close(pipefd[1]);
++		n = read(pipefd[0], &status, 1);
++		close(pipefd[0]);
++		_exit(n == 1 && status == 0 ? 0 : 1);
++	}
++
++	close(pipefd[0]);
++
++	int fd = open("/dev/null", O_RDWR);
++	if (setsid() < 0)
++		goto fail;
++
++	if (fd < 0)
++		goto fail;
++	if (dup2(fd, STDIN_FILENO) < 0 ||
++	    dup2(fd, STDOUT_FILENO) < 0 ||
++	    dup2(fd, STDERR_FILENO) < 0)
++	{
++		close(fd);
++		goto fail;
++	}
++	if (fd > STDERR_FILENO)
++		close(fd);
++
++	if (chdir("/") != 0)
++		goto fail;
++
++	if (write(pipefd[1], &status, 1) != 1) {
++		close(pipefd[1]);
++		return -1;
++	}
++	close(pipefd[1]);
++	return 0;
++
++fail:
++	status = 1;
++	(void)write(pipefd[1], &status, 1);
++	close(pipefd[1]);
++	return -1;
++}
++
+ int main(int argc, char *argv[])
+ {
+ 	struct fuse_args args = FUSE_ARGS_INIT(0, nullptr);
+@@ -780,7 +857,7 @@ int main(int argc, char *argv[])
+ 				g_password = optarg;
+ 				break;
+ 			case 's':
+-				main_offset = strtoul(optarg, nullptr, 10);
++				main_offset = strtoul(optarg, nullptr, 0);
+ 				break;
+ 			case 'l':
+ 				g_lax = true;
+@@ -917,10 +994,16 @@ int main(int argc, char *argv[])
+ 		{
  			if (fuse_set_signal_handlers(se) != -1)
  			{
- 				if (g_debug == 0)
+-				if (g_debug == 0)
 -					fuse_daemonize(0);
-+					// fuse_daemonize(0); not available in libfuse-lite
- 				fuse_session_add_chan(se, ch);
- 				err = fuse_session_loop(se);
+-				fuse_session_add_chan(se, ch);
+-				err = fuse_session_loop(se);
++				if (g_debug == 0 && recovery_daemonize() != 0)
++				{
++					std::cerr << "Unable to daemonize apfs-fuse" << std::endl;
++					err = 1;
++				}
++				else
++				{
++					fuse_session_add_chan(se, ch);
++					err = fuse_session_loop(se);
++				}
  				fuse_remove_signal_handlers(se);
-@@ -937,7 +945,7 @@ int main(int argc, char *argv[])
+ 				fuse_session_remove_chan(ch);
+ 			}
+@@ -936,10 +1019,15 @@ int main(int argc, char *argv[])
+ 		{
  			if (fuse_session_mount(se, mountpoint) == 0)
  			{
- 				if (g_debug == 0)
+-				if (g_debug == 0)
 -					fuse_daemonize(0);
-+					// fuse_daemonize(0); not available in libfuse-lite
+-
+-				err = fuse_session_loop(se);
++				if (g_debug == 0 && recovery_daemonize() != 0)
++				{
++					std::cerr << "Unable to daemonize apfs-fuse" << std::endl;
++					err = 1;
++				}
++				else
++				{
++					err = fuse_session_loop(se);
++				}
  
- 				err = fuse_session_loop(se);
- 
+ 				fuse_session_unmount(se);
+ 			}

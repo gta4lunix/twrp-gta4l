@@ -26,6 +26,7 @@ esac
 
 require_cmd rsync
 require_cmd python3
+require_cmd git
 
 if [ ! -f "$DEVICE_DIR/prebuilt/Image.gz" ]; then
   "$SCRIPT_DIR/import-reference.sh"
@@ -51,6 +52,18 @@ fi
 
 # Fetch the pinned GPL-2.0 APFS userspace sources into the staged device tree.
 TWRP_DIR="$TWRP_DIR" "$SCRIPT_DIR/fetch-apfs.sh"
+
+# Apply the tracked TWRP modifications for the dual-mode APFS Mount entries.
+TWRP_PATCH="$REPO_ROOT/patches/twrp/0001-apfs-dual-mode.patch"
+[ -f "$TWRP_PATCH" ] || die "TWRP patch is missing: $TWRP_PATCH"
+if git -C "$TWRP_DIR/bootable/recovery" apply --check "$TWRP_PATCH" 2>/dev/null; then
+  git -C "$TWRP_DIR/bootable/recovery" apply "$TWRP_PATCH"
+  echo "Applied TWRP APFS dual-mode patch"
+elif git -C "$TWRP_DIR/bootable/recovery" apply --reverse --check "$TWRP_PATCH" 2>/dev/null; then
+  echo "TWRP APFS dual-mode patch is already applied"
+else
+  die "TWRP APFS dual-mode patch does not apply to $TWRP_DIR/bootable/recovery"
+fi
 
 export BUILD_USERNAME=android-build
 export BUILD_HOSTNAME=build-host

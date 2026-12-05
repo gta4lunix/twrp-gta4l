@@ -46,6 +46,9 @@ If a built recovery image is shared, the corresponding source is:
   (`out/manifest-pinned.xml`);
 - apfs-fuse at `66b86bd525e8cb90f9012543be89b1f092b75cf3`, plus
   `patches/apfs-fuse/0001-twrp-libfuse-lite.patch`;
+- TWRP `bootable/recovery` at
+  `5c3d206a5eeb3d446bcda8248a405a4b278bab5c`, plus
+  `patches/twrp/0001-apfs-dual-mode.patch`;
 - Samsung's SM-T505 kernel source release page,
   <https://opensource.samsung.com/uploadSearch?searchValue=SM-T505>.
 
