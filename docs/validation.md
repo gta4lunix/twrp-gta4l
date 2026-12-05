@@ -304,6 +304,26 @@ EFS and `sec_efs` were unchanged; userdata was not written. After rebooting,
 `ro.twrp.version` reports `3.7.1_12-gta4lunix`, and the APFS dual-mode
 detection still hides `/data` and `/storage` on the UniXNU userdata.
 
+## EROFS build (2026-12-06)
+
+Run [47569017931](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47569017931)
+on commit `a4d18db` built both variants with the read-only EROFS FUSE driver:
+
+| Variant | Image SHA-256 | Odin tar SHA-256 | Checks |
+|---|---|---|---|
+| `gta4l` | `439b8e52ad4c6daddb44afb4e35b561f8e61d068227c6188efbee6fd4c8054b5` | `1c0b2d76e5e2f23ff6062b272890e2deea71e1e1e5c140f8be993eebeddef185` | 237 passed, 0 failed |
+| `gta4lwifi` | `31c994e7372dc3127cd2b37aa83f024edd38e93f5e7d2553cac95e17dbdb833d` | `3c265ca7e88fc62a164f747892a3ea4691426991e6d22bf5991cfdfcc2c1abc2` | 237 passed, 0 failed |
+
+Both images are 100,663,296 bytes. The verifier adds a check for an executable
+`system/bin/erofsfuse`; the kernel, DTB and DTBO are unchanged. EROFS is
+mounted read-only through the AOSP erofs-utils FUSE driver, so the stock
+kernel's missing `CONFIG_EROFS_FS` and forced module signatures do not block
+Android super logical partitions.
+
+The `gta4l` image was built and verified. The tablet flash and driver test are
+pending because the control host holding the tablet's USB connection became
+unreachable after the build.
+
 ## Device write (2026-12-05)
 
 - Target: `gta4l`, running TWRP recovery, battery 100%.
