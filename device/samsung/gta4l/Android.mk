@@ -9,7 +9,7 @@ LOCAL_PATH := $(call my-dir)
 
 include $(call all-makefiles-under,$(LOCAL_PATH))
 
-# Read-only APFS driver. The GPL-2.0 sources are fetched into apfs-fuse/ by
+# Read-only APFS driver. The GPL-2.0 sources are fetched into apfs-src/ by
 # scripts/fetch-apfs.sh; only this build glue is tracked. The recovery image
 # already provides libfuse-lite (FUSE 2 low-level API) and libz, and bzip2 is
 # linked statically.
@@ -19,45 +19,45 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := apfs-fuse
 LOCAL_MODULE_TAGS := optional
 LOCAL_SRC_FILES := \
-    apfs-fuse/apfsfuse/ApfsFuse.cpp \
-    apfs-fuse/ApfsLib/ApfsContainer.cpp \
-    apfs-fuse/ApfsLib/ApfsDir.cpp \
-    apfs-fuse/ApfsLib/ApfsNodeMapper.cpp \
-    apfs-fuse/ApfsLib/ApfsNodeMapperBTree.cpp \
-    apfs-fuse/ApfsLib/ApfsVolume.cpp \
-    apfs-fuse/ApfsLib/BTree.cpp \
-    apfs-fuse/ApfsLib/BlockDumper.cpp \
-    apfs-fuse/ApfsLib/CheckPointMap.cpp \
-    apfs-fuse/ApfsLib/Crc32.cpp \
-    apfs-fuse/ApfsLib/Decmpfs.cpp \
-    apfs-fuse/ApfsLib/Device.cpp \
-    apfs-fuse/ApfsLib/DeviceDMG.cpp \
-    apfs-fuse/ApfsLib/DeviceLinux.cpp \
-    apfs-fuse/ApfsLib/DeviceMac.cpp \
-    apfs-fuse/ApfsLib/DeviceSparseImage.cpp \
-    apfs-fuse/ApfsLib/DeviceWinFile.cpp \
-    apfs-fuse/ApfsLib/DeviceWinPhys.cpp \
-    apfs-fuse/ApfsLib/DiskImageFile.cpp \
-    apfs-fuse/ApfsLib/GptPartitionMap.cpp \
-    apfs-fuse/ApfsLib/KeyMgmt.cpp \
-    apfs-fuse/ApfsLib/PList.cpp \
-    apfs-fuse/ApfsLib/Unicode.cpp \
-    apfs-fuse/ApfsLib/Util.cpp \
-    apfs-fuse/Crypto/Aes.cpp \
-    apfs-fuse/Crypto/AesXts.cpp \
-    apfs-fuse/Crypto/Asn1Der.cpp \
-    apfs-fuse/Crypto/Crypto.cpp \
-    apfs-fuse/Crypto/Des.cpp \
-    apfs-fuse/Crypto/Sha1.cpp \
-    apfs-fuse/Crypto/Sha256.cpp \
-    apfs-fuse/Crypto/TripleDes.cpp \
-    apfs-fuse/3rdparty/lzfse/src/lzfse_decode.c \
-    apfs-fuse/3rdparty/lzfse/src/lzfse_decode_base.c \
-    apfs-fuse/3rdparty/lzfse/src/lzfse_encode.c \
-    apfs-fuse/3rdparty/lzfse/src/lzfse_encode_base.c \
-    apfs-fuse/3rdparty/lzfse/src/lzfse_fse.c \
-    apfs-fuse/3rdparty/lzfse/src/lzvn_decode_base.c \
-    apfs-fuse/3rdparty/lzfse/src/lzvn_encode_base.c \
+    apfs-src/apfsfuse/ApfsFuse.cpp \
+    apfs-src/ApfsLib/ApfsContainer.cpp \
+    apfs-src/ApfsLib/ApfsDir.cpp \
+    apfs-src/ApfsLib/ApfsNodeMapper.cpp \
+    apfs-src/ApfsLib/ApfsNodeMapperBTree.cpp \
+    apfs-src/ApfsLib/ApfsVolume.cpp \
+    apfs-src/ApfsLib/BTree.cpp \
+    apfs-src/ApfsLib/BlockDumper.cpp \
+    apfs-src/ApfsLib/CheckPointMap.cpp \
+    apfs-src/ApfsLib/Crc32.cpp \
+    apfs-src/ApfsLib/Decmpfs.cpp \
+    apfs-src/ApfsLib/Device.cpp \
+    apfs-src/ApfsLib/DeviceDMG.cpp \
+    apfs-src/ApfsLib/DeviceLinux.cpp \
+    apfs-src/ApfsLib/DeviceMac.cpp \
+    apfs-src/ApfsLib/DeviceSparseImage.cpp \
+    apfs-src/ApfsLib/DeviceWinFile.cpp \
+    apfs-src/ApfsLib/DeviceWinPhys.cpp \
+    apfs-src/ApfsLib/DiskImageFile.cpp \
+    apfs-src/ApfsLib/GptPartitionMap.cpp \
+    apfs-src/ApfsLib/KeyMgmt.cpp \
+    apfs-src/ApfsLib/PList.cpp \
+    apfs-src/ApfsLib/Unicode.cpp \
+    apfs-src/ApfsLib/Util.cpp \
+    apfs-src/Crypto/Aes.cpp \
+    apfs-src/Crypto/AesXts.cpp \
+    apfs-src/Crypto/Asn1Der.cpp \
+    apfs-src/Crypto/Crypto.cpp \
+    apfs-src/Crypto/Des.cpp \
+    apfs-src/Crypto/Sha1.cpp \
+    apfs-src/Crypto/Sha256.cpp \
+    apfs-src/Crypto/TripleDes.cpp \
+    apfs-src/3rdparty/lzfse/src/lzfse_decode.c \
+    apfs-src/3rdparty/lzfse/src/lzfse_decode_base.c \
+    apfs-src/3rdparty/lzfse/src/lzfse_encode.c \
+    apfs-src/3rdparty/lzfse/src/lzfse_encode_base.c \
+    apfs-src/3rdparty/lzfse/src/lzfse_fse.c \
+    apfs-src/3rdparty/lzfse/src/lzvn_decode_base.c \
+    apfs-src/3rdparty/lzfse/src/lzvn_encode_base.c \
     ../../../external/bzip2/blocksort.c \
     ../../../external/bzip2/bzlib.c \
     ../../../external/bzip2/compress.c \
@@ -66,8 +66,8 @@ LOCAL_SRC_FILES := \
     ../../../external/bzip2/huffman.c \
     ../../../external/bzip2/randtable.c
 LOCAL_C_INCLUDES := \
-    $(LOCAL_PATH)/apfs-fuse \
-    $(LOCAL_PATH)/apfs-fuse/3rdparty/lzfse/src \
+    $(LOCAL_PATH)/apfs-src \
+    $(LOCAL_PATH)/apfs-src/3rdparty/lzfse/src \
     external/ntfs-3g/include/fuse-lite \
     external/bzip2
 LOCAL_CFLAGS := \

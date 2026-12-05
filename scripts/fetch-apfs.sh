@@ -19,7 +19,7 @@ source "$SCRIPT_DIR/lib.sh"
 TWRP_DIR="${TWRP_DIR:-$HOME/twrp-12.1}"
 APFS_REPO="https://github.com/sgan81/apfs-fuse.git"
 APFS_REV="66b86bd525e8cb90f9012543be89b1f092b75cf3"
-DEST="$TWRP_DIR/device/samsung/gta4l/apfs-fuse"
+DEST="$TWRP_DIR/device/samsung/gta4l/apfs-src"
 
 require_cmd git
 
