@@ -106,7 +106,7 @@ index 184cb16..1f53bcd 100755
  		string cmd = "/system/bin/exfat-fuse -o big_writes,max_read=131072,max_write=131072 " + Actual_Block_Device + " " + Mount_Point;
  		LOGINFO("cmd: %s\n", cmd.c_str());
 diff --git a/partitionmanager.cpp b/partitionmanager.cpp
-index 2766b4c..aa44f28 100755
+index 2766b4c..d313793 100755
 --- a/partitionmanager.cpp
 +++ b/partitionmanager.cpp
 @@ -16,6 +16,12 @@
@@ -204,3 +204,18 @@ index 2766b4c..aa44f28 100755
  	#endif
  
  		Update_System_Details();
+@@ -2396,8 +2459,12 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
+ 	UnMount_By_Path (Get_Android_Root_Path(), true);
+ 	Partition = Find_Partition_By_Path ("/product");
+ 	if (Partition != NULL) UnMount_By_Path("/product", false);
+-	if (!datamedia)
+-		UnMount_By_Path("/data", true);
++	if (!datamedia) {
++		// UniXNU mode has no Android /data entry; unmount only if present.
++		Partition = Find_Partition_By_Path("/data");
++		if (Partition != NULL)
++			UnMount_By_Path("/data", true);
++	}
+ 
+ 	Partition = Find_Partition_By_Path ("/boot");
+ 	if (Partition != NULL && Partition->Can_Be_Mounted)
