@@ -61,8 +61,9 @@ The exact private 12.1 device-tree text is not published. The following are
 reconstructed from the reference image and public trees and should be verified
 on hardware:
 
-- TWRP theme/orientation/brightness values (the reconstruction uses
-  `TW_THEME := landscape_hdpi` and omits the portrait rotation overrides);
+- TWRP theme and brightness values; the orientation is taken from the
+  reference's compiled `TW_ROTATION=270` plus the matching
+  `RECOVERY_TOUCHSCREEN_SWAP_XY` and `RECOVERY_TOUCHSCREEN_FLIP_Y` transforms;
 - haptics and charger behaviour;
 - exact TWRP base revision (the `twrp-12.1` branch is rolling);
 - ramdisk size and any TWRP base differences.

@@ -130,23 +130,28 @@ recorded below.
 - No reboot was issued. The new recovery becomes active only when the owner
   boots recovery.
 
-## Root-ownership fix and landscape test (2026-12-05)
+## Root-ownership and orientation tests (2026-12-05)
 
 The first hand-repacked images did not cold-boot; the cause is described in the
-next section. Two root-owned test images were then built and written:
+next section. The root-owned test images then isolated the orientation:
 
 | Test | Image SHA-256 | Full partition SHA-256 | Result |
 |---|---|---|---|
-| Landscape theme, inherited rotation | `e706146b6ddb024f19e4118d4159b53700c3cde0ada3168c9f3a71308ad7260b` | `24eab622a2f2b1065b54270da5848b75afb9c73a9d9b1ccf0939e61b8348260b` | Cold booted; UI still vertical |
-| Rotation overrides removed | `c6e2362854d1d07258c27a9d618e1037bea233d1d0cecb8975928c73f06739a6` | `8d426f47f09d411c3a2a3570795a598f9a93ac457d8d03d2563882e471e2d820` | Cold boot pending |
+| Landscape theme, inherited `ro.minui` rotation | `e706146b6ddb024f19e4118d4159b53700c3cde0ada3168c9f3a71308ad7260b` | `24eab622a2f2b1065b54270da5848b75afb9c73a9d9b1ccf0939e61b8348260b` | Cold booted; vertical |
+| `ro.minui` rotation removed | `c6e2362854d1d07258c27a9d618e1037bea233d1d0cecb8975928c73f06739a6` | `8d426f47f09d411c3a2a3570795a598f9a93ac457d8d03d2563882e471e2d820` | Cold booted; vertical |
+| `persist.twrp.rotation=90` | `1423c136baec0f0586e9d55e85fd65fea2aa21a7e6582e278ee627ad8e731963` | `2911f56a6e0a9abbba1eb586e4250038baaa74eebbd3a8d5b7ae5657cd97eb69` | Landscape, wrong direction |
+| `persist.twrp.rotation=270` | `184eb55d37231d836203d03675495d85f530b80864c81a4f35834d4a5a441526` | `d5268b74bc3f92ee6bdddcb104cee744a89c609bc1b0979678e9682b057d124a` | Landscape, correct direction; touch still portrait |
 
-Both images were verified root-owned and 229/229 before writing. The image
+All four images were root-owned and passed 229/229 before writing. The image
 range read back matched in each case, and EFS and `sec_efs` remained unchanged.
-The vertical result came from
-`ro.minui.default_rotation=ROTATION_LEFT`, which the old ramdisk still carried;
-the second test removes it. The clean landscape CI image shares the same
-`twres/ui.xml`, `system/bin/init` and `sepolicy` as the second test; its
-`prop.default` differs only in build timestamps.
+
+`ro.minui.default_rotation` has no effect in this TWRP build: `minuitwrp` reads
+`persist.twrp.rotation` and falls back to the compile-time `TW_ROTATION`.
+Disassembly of the reference `libminuitwrp.so` shows `TW_ROTATION=270`,
+`RECOVERY_TOUCHSCREEN_SWAP_XY` and `RECOVERY_TOUCHSCREEN_FLIP_Y`. The source now
+sets all three flags, so display and touch rotate together. A runtime
+`persist.twrp.rotation` value rotates only drawing, which is why the 270 test
+left touch in the panel's native portrait axes.
 
 ## Cold-boot diagnosis (2026-12-05)
 

@@ -144,7 +144,6 @@ BOARD_CUSTOM_BOOTIMG_MK := $(DEVICE_PATH)/mkbootimg.mk
 # Recovery
 BOARD_HAS_NO_SELECT_BUTTON := true
 BOARD_SUPPRESS_SECURE_ERASE := true
-BOARD_HAS_FLIPPED_SCREEN := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
@@ -184,6 +183,12 @@ TW_INCLUDE_FBE_METADATA_DECRYPT := true
 # TWRP
 TW_DEVICE_VERSION ?= gta4l
 TW_THEME := landscape_hdpi
+# The panel is natively 1200x2000. Rotate the 2000x1200 UI by 270 degrees and
+# apply the matching touch transforms; the public reference has the same
+# compiled-in values (TW_ROTATION=270, SWAP_XY and FLIP_Y).
+TW_ROTATION := 270
+RECOVERY_TOUCHSCREEN_SWAP_XY := true
+RECOVERY_TOUCHSCREEN_FLIP_Y := true
 TW_EXTRA_LANGUAGES := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
