@@ -9,6 +9,7 @@
 """Compare a built recovery image with the public TWRP 3.7.1_12 reference."""
 
 import argparse
+import gzip
 import hashlib
 import os
 import shlex
@@ -55,6 +56,29 @@ def read_list(path: Path) -> list[str]:
     return result
 
 
+def parse_cpio(path: Path) -> dict[str, tuple[int, int, int, bytes | None]]:
+    """Return name -> (mode, uid, gid, symlink target) from a gzip newc ramdisk."""
+    entries: dict[str, tuple[int, int, int, bytes | None]] = {}
+    with gzip.open(path, "rb") as handle:
+        while True:
+            header = handle.read(110)
+            if len(header) < 110:
+                break
+            if header[:6] not in (b"070701", b"070702"):
+                raise ValueError(f"unsupported cpio magic {header[:6]!r}")
+            fields = [int(header[6 + i * 8:14 + i * 8], 16) for i in range(13)]
+            _, mode, uid, gid, _, _, size, _, _, _, _, namesize, _ = fields
+            name = handle.read(namesize)[:-1].decode("utf-8", errors="replace")
+            handle.read((-(110 + namesize)) % 4)
+            data = handle.read(size)
+            handle.read((-size) % 4)
+            if name == "TRAILER!!!":
+                break
+            link = data if (mode & 0o170000) == 0o120000 else None
+            entries[name] = (mode, uid, gid, link)
+    return entries
+
+
 def find_avbtool(explicit: str | None, twrp_dir: Path) -> str | None:
     if explicit:
         return explicit
@@ -98,6 +122,39 @@ def main() -> int:
         ref_info = unpack(ref_image, work / "ref-unpacked")
         built_info = unpack(args.image, built_unpacked)
         extract_ramdisk(built_unpacked, built_ramdisk)
+
+        try:
+            ref_meta = parse_cpio(ref_unpacked / "ramdisk")
+            built_meta = parse_cpio(built_unpacked / "ramdisk")
+        except Exception as exc:  # noqa: BLE001
+            add(False, "ramdisk metadata", f"parse failed: {exc}")
+            ref_meta = {}
+            built_meta = {}
+
+        if built_meta:
+            bad_owner = sorted(
+                name for name, (_, uid, gid, _) in built_meta.items() if uid != 0 or gid != 0
+            )
+            add(
+                not bad_owner,
+                "ramdisk ownership",
+                f"non-root entries={len(bad_owner)} first={bad_owner[:5]}",
+            )
+            for name in ("system/bin/init", "sepolicy"):
+                if name not in ref_meta or name not in built_meta:
+                    add(False, f"metadata {name}", "missing from reference or built ramdisk")
+                    continue
+                ref_mode = ref_meta[name][0] & 0o170777
+                built_mode = built_meta[name][0] & 0o170777
+                add(ref_mode == built_mode, f"metadata {name}", f"ref={ref_mode:o} built={built_mode:o}")
+                ref_file = ref_ramdisk / name
+                built_file = built_ramdisk / name
+                if ref_file.is_file() and built_file.is_file():
+                    add(
+                        sha256(ref_file) == sha256(built_file),
+                        f"critical {name}",
+                        f"ref={sha256(ref_file)[:16]} built={sha256(built_file)[:16]}",
+                    )
 
         for name in ("kernel", "dtb", "recovery_dtbo"):
             ref_file = ref_unpacked / name

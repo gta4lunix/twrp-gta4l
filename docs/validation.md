@@ -110,3 +110,21 @@ validation is still pending.
 - The previous full partition was backed up and hash-verified before the write.
 - No reboot was issued. The new recovery becomes active only when the owner
   boots recovery.
+
+## Cold-boot diagnosis (2026-12-05)
+
+A cold-boot failure after hand-repacking was traced through the tablet's
+`pstore` console log. The kernel and AVB checks passed, but init died during
+SELinux setup:
+
+```text
+selinux: SELinux: Could not set context for /system/bin/init: Operation not permitted
+reboot: Restarting system with command 'bootloader'
+```
+
+The hand-repacked cpio archives had every entry owned by `1000:1000`; the
+CI-built and reference ramdisks are `0:0`. Init could not relabel a non-root
+`/system/bin/init` and rebooted to download mode. The verifier now rejects any
+non-root cpio entry and checks the mode and hash of `system/bin/init` and
+`sepolicy` against the reference. Do not hand-repack with plain `cpio` unless
+ownership is forced to `0:0` and the metadata gate passes.
