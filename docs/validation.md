@@ -112,12 +112,25 @@ on commit `d62cbd7` built the landscape variant of both targets:
 | `gta4l` | 229 passed, 0 failed | `af8d46c890674198e20ac1e0cd22dfd4a524d81d8c531e479074a6abbd150027` | `886b0d8202ca43116005e70e433d5a486273c4853c7283560e01fee11af4edfd` |
 | `gta4lwifi` | 229 passed, 0 failed | `e6fbad7f570dcff1b95d29b2d22c6a2321c7adbd4319e33615e2c61d84a7b3f9` | `2144ce45a15eba3978db4820b36f3a0bc49e862b5417e35351d873a3827b5a50` |
 
-The run's own report used the 224-check verifier present at `d62cbd7`; the
-current 229-check verifier passes over both downloaded artifacts. Both
-ramdisks are root-owned (`0:0`), have no `ro.minui.default_rotation` property,
-and point `twres/ui.xml` at `landscape.xml` with a 1920x1200 resolution. The
-`gta4l` image is the final candidate; its device write and cold boot are
-recorded below.
+The run's own report used the 224-check verifier present at `d62cbd7`. This
+was the first landscape build, not the final one; its ramdisk is root-owned
+(`0:0`) and points `twres/ui.xml` at `landscape.xml` with a 1920x1200
+resolution, but the compiled rotation was still the portrait default.
+
+## Final landscape build (2026-12-05)
+
+Run [47512918607](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47512918607)
+on commit `a235ad6` built `gta4l` only:
+
+| Image SHA-256 | Odin tar SHA-256 | Checks |
+|---|---|---|
+| `bd340e6b089d17a0c4af5268581a4c3121f85cc94e0f92dce00d29a4e7d5be2a` | `90e6a34b62884f57eca197106ee0de1cea282b44bd6a0c8a3eefc504fe514495` | 231 passed, 0 failed |
+
+The image is 100,663,296 bytes. The verifier confirms root-owned cpio entries,
+the compiled `TW_ROTATION=270`, the reference touch call order
+(`height,width,height,width,height` for `SWAP_XY` plus `FLIP_Y`), and the
+landscape `twres/ui.xml`. The ramdisk has no rotation property; both display
+and touch come from the compiled flags. Hardware cold boot is pending.
 
 ## Device write (2026-12-05)
 
