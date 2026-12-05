@@ -41,6 +41,9 @@ the APFS `NXSB` signature at offset 32. The APFS driver is read-only; use
 - **Read-only.** It cannot write, repair or fsck an APFS volume. To change
   files, rebuild the image on the host and write the whole partition.
 - TWRP's Mount screen does not list APFS volumes; use the commands above.
+- UniXNU's current userdata image starts with a `SHNGROOT` wrapper, not a raw
+  APFS container. Extract or unwrap the APFS container (or use a loop offset)
+  before mounting it with `apfs-fuse`.
 - FileVault volumes need the password or Personal Recovery Key. Fusion drives
   and firmlinks are not supported.
 - The driver parses untrusted media in userspace. A malformed image can crash
@@ -64,7 +67,12 @@ adds the modification notice required by the GPL.
 
 Host-side check performed during reconstruction: `apfsutil` from the same
 source read a 32 MB UniXNU `OwnerData` fixture and reported its `OwnerData`
-volume. The tablet test is recorded in [validation.md](validation.md).
+volume. On the tablet, `apfs-fuse` mounted the same fixture read-only at
+`/mnt/apfs-test`, listed `private-dir/` and `root/`, and unmounted cleanly.
+`mount-apfs` / `umount-apfs` repeated the test successfully. The larger
+tablet userdata image is a `SHNGROOT` wrapper, not a raw APFS container, so it
+must be unwrapped or extracted before `apfs-fuse` can read it. See
+[validation.md](validation.md).
 
 ## Credits
 

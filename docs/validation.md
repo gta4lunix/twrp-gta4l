@@ -131,16 +131,45 @@ The image is 100,663,296 bytes. The verifier confirms root-owned cpio entries,
 the compiled `TW_ROTATION=270`, the reference touch call order
 (`height,width,height,width,height` for `SWAP_XY` plus `FLIP_Y`), and the
 landscape `twres/ui.xml`. The ramdisk has no rotation property; both display
-and touch come from the compiled flags. Hardware cold boot is pending.
+and touch come from the compiled flags. Cold booted on the tablet; the owner
+confirmed the landscape display and aligned touch.
+
+## Final APFS build (2026-12-05)
+
+Run [47535344575](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47535344575)
+on commit `9ca8cb9` built both variants with the APFS driver:
+
+| Variant | Image SHA-256 | Odin tar SHA-256 | Checks |
+|---|---|---|---|
+| `gta4l` | `36243b165e01c6fde11225cfe80e313a0b1a8612d948f7ccfe2752af45715331` | `91c393dd9470362657d9bdd61183b778a233ec8d3cbf204ebc889c592e367203` | 234 passed, 0 failed |
+| `gta4lwifi` | `eea50662e1deab9c99ccb9fd94efeea0a4943169b4cc70dde8e31c0a7addc92b` | `9c727f627be213925c2cb688110cab83640c94f5e211e751cd71ecc1ca7564b7` | 234 passed, 0 failed |
+
+Both images are 100,663,296 bytes and include an executable
+`/system/bin/apfs-fuse` plus the `mount-apfs`/`umount-apfs` helpers. The
+`gta4l` image was written to RECOVERY (`36243b16…`; full partition
+`bfbe04f1…`), readback matched, and EFS/`sec_efs` were unchanged. Rebooting to
+recovery succeeded. Both public artifacts were downloaded and deleted.
 
 ## APFS support (2026-12-05)
 
 - Host check: `apfsutil` from `apfs-fuse` commit `66b86bd5` read a 32 MB
   UniXNU `OwnerData` fixture and reported the unencrypted `OwnerData` volume.
-- The recovery build compiles the same source against `libfuse-lite` and
-  installs `mount-apfs` / `umount-apfs`; see [apfs.md](apfs.md).
-- The next CI build's verifier checks for an executable
-  `system/bin/apfs-fuse`. Tablet mount and pull test pending.
+- Build: run `47535344575`; the verifier passed 234 checks, including an
+  executable `system/bin/apfs-fuse`. `mount-apfs` and `umount-apfs` are in the
+  ramdisk.
+- Tablet test: after flashing and rebooting, `apfs-fuse` mounted the 32 MB
+  UniXNU `OwnerData` fixture read-only at `/mnt/apfs-test`. `mount` reported
+  `fuse (ro,relatime,...)`; the root listed `private-dir/` and `root/`, with
+  files including `root/OOPJit/anchor`, `root/msgs/bounds` and
+  `root/mobile/.forward`. Unmounting succeeded.
+- `mount-apfs` / `umount-apfs` repeated the same fixture mount and unmount,
+  confirming the helper path.
+- UniXNU userdata: the partition starts with a `SHNGROOT` wrapper (magic
+  `SHNGROOT`, version 2, size field `0x339e5000`, offset field `0x100000`),
+  not a raw APFS container. `apfs-fuse` rejects it with
+  `invalid superblock`. No writes were made. The UniXNU porting agent must
+  unwrap or extract the APFS container (or provide a loop offset) before
+  mounting; this is a wrapper-format issue, not an APFS driver failure.
 
 ## Device write (2026-12-05)
 
