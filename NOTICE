@@ -17,6 +17,10 @@ Third-party components
   device/qcom/common and device/qcom/twrp-common. GPLv3 and Apache-2.0
   components; see the upstream repositories.
 - LineageOS device configuration for gta4l. Apache-2.0.
+- `apfs-fuse` (GPL-2.0) and its `lzfse` submodule (BSD-3-Clause), fetched at
+  build time for read-only APFS support and not distributed in this source
+  repository. `libfuse-lite` from LineageOS `android_external_ntfs-3g`
+  (GPL-2.0) is built into the recovery image.
 - Linux Foundation and Qualcomm recovery init/fstab files. BSD-3-Clause-style
   license; original headers are retained.
 - Samsung stock kernel, DTB, DTBO, HAL blobs and touch firmware. The kernel is

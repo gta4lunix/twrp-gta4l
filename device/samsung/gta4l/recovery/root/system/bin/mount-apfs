@@ -1,0 +1,64 @@
+#!/system/bin/sh
+#
+# Copyright (C) 2026 gta4l reconstruction contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+# Provenance: original reconstruction helper; calls the GPL-2.0 apfs-fuse
+# driver. See CREDITS.md.
+#
+# Mount an APFS container read-only through apfs-fuse.
+#
+# usage: mount-apfs [device] [mountpoint] [apfs-fuse options]
+#
+# With no device, scan common block devices for an APFS container (NXSB magic
+# at offset 32). The default mountpoint is /mnt/apfs/<device-name>. Options are
+# passed to apfs-fuse, for example -v 1 for the second volume or -r <key> for a
+# FileVault volume. Unmount with umount-apfs.
+#
+set -eu
+
+usage() {
+  echo "usage: mount-apfs [device] [mountpoint] [apfs-fuse options]" >&2
+  echo "  no device: scan block devices for an APFS container" >&2
+  echo "  options:   -v <volume>  -r <recovery-key>  -o <mount-options>" >&2
+}
+
+find_apfs() {
+  for part in /dev/block/by-name/* /dev/block/sd*[0-9]* /dev/block/mmcblk*p*; do
+    [ -b "$part" ] || continue
+    magic="$(dd if="$part" bs=1 skip=32 count=4 2>/dev/null || true)"
+    if [ "$magic" = "NXSB" ]; then
+      echo "$part"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+  usage
+  exit 0
+fi
+
+DEV=""
+if [ "$#" -gt 0 ] && [ "${1#-}" = "$1" ]; then
+  DEV="$1"
+  shift
+fi
+
+if [ -z "$DEV" ]; then
+  DEV="$(find_apfs)" || {
+    echo "mount-apfs: no APFS container found" >&2
+    exit 1
+  }
+fi
+
+MNT=""
+if [ "$#" -gt 0 ] && [ "${1#-}" = "$1" ]; then
+  MNT="$1"
+  shift
+fi
+[ -n "$MNT" ] || MNT="/mnt/apfs/$(basename "$DEV")"
+
+mkdir -p "$MNT"
+exec /system/bin/apfs-fuse "$@" "$DEV" "$MNT"

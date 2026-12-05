@@ -77,6 +77,16 @@ manifests are:
 | AOSP `platform/external/avb` | `85c6446c1def83f21aab19a65bb7a36e43f91dea` (`android-12.1.0_r4`) | `avbtool.py`, test key, AVB footer | MIT (`avbtool.py`) / Apache-2.0 components |
 | AOSP `android-12.1.0_r4` | manifest revision | Build system and libraries | Apache-2.0 |
 
+## APFS support
+
+The APFS driver is fetched at build time and is not tracked in this repository.
+
+| Source | Revision | Used for | License |
+|---|---|---|---|
+| `sgan81/apfs-fuse` | `66b86bd525e8cb90f9012543be89b1f092b75cf3` | Read-only APFS userspace FUSE driver | GPL-2.0 |
+| `lzfse` | `e634ca58b4821d9f3d560cdc6df5dec02ffc93fd` | LZFSE decompression used by apfs-fuse | BSD-3-Clause |
+| LineageOS `android_external_ntfs-3g` | `7471d6403640f1cd0878cc2c87279571a497bcb7` | `libfuse-lite` FUSE 2 low-level library and headers | GPL-2.0 |
+
 ## Samsung
 
 - **Samsung Open Source Release Center**, SM-T505 kernel source:

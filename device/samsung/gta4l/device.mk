@@ -45,6 +45,10 @@ PRODUCT_PACKAGES += \
     bootctrl.$(PRODUCT_PLATFORM).recovery \
     fastbootd
 
+# Read-only APFS support. The GPL-2.0 sources are fetched by
+# scripts/fetch-apfs.sh and are not tracked.
+PRODUCT_PACKAGES += apfs-fuse
+
 # QCOM decryption. These modules come from
 # TeamWin/android_device_qcom_twrp-common (android-12.1).
 PRODUCT_PACKAGES_ENG += \

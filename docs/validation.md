@@ -18,6 +18,7 @@ Provenance: original reconstruction document; see CREDITS.md.
 - cpio ownership plus the mode and hash of `system/bin/init` and `sepolicy`;
 - the compiled `TW_ROTATION` value and the touch call order in
   `libminuitwrp.so`;
+- the presence and executable mode of `system/bin/apfs-fuse`;
 - AVB partition name, algorithm, rollback index, original image size and the
   `SEANDROIDENFORCE` placement.
 
@@ -131,6 +132,17 @@ the compiled `TW_ROTATION=270`, the reference touch call order
 (`height,width,height,width,height` for `SWAP_XY` plus `FLIP_Y`), and the
 landscape `twres/ui.xml`. The ramdisk has no rotation property; both display
 and touch come from the compiled flags. Hardware cold boot is pending.
+
+## APFS support (2026-12-05)
+
+- Host check: `apfsutil` from `apfs-fuse` commit `66b86bd5` read the 32 MB
+  UniXNU `OwnerData` fixture
+  (`src/UniXNU-gta4l/out/gta4l/owner-data-fixture/owner-data-32.cdr`) and
+  reported the unencrypted `OwnerData` volume.
+- The recovery build compiles the same source against `libfuse-lite` and
+  installs `mount-apfs` / `umount-apfs`; see [apfs.md](apfs.md).
+- The next CI build's verifier checks for an executable
+  `system/bin/apfs-fuse`. Tablet mount and pull test pending.
 
 ## Device write (2026-12-05)
 

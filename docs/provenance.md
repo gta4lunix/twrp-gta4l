@@ -19,7 +19,7 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `LICENSE` | Apache License 2.0 text | Apache-2.0 | Standard license text |
 | `NOTICE` | Original notice file | Apache-2.0 | Third-party notices |
 | `README.md` | Original reconstruction document | Apache-2.0 | Project overview |
-| `device/samsung/gta4l/Android.mk` | Original reconstruction file; conventional AOSP device-tree entry point | Apache-2.0 | Build entry point |
+| `device/samsung/gta4l/Android.mk` | Original reconstruction file; conventional AOSP device-tree entry point | Apache-2.0 | Build entry point; defines the apfs-fuse module |
 | `device/samsung/gta4l/AndroidProducts.mk` | Original reconstruction file | Apache-2.0 | Lunch targets |
 | `device/samsung/gta4l/BoardConfig.mk` | Derived from YFMARCO47 gta4l (8c608c2d), SeifHossam17 gta4l 12.1 (bfb77ebc), juic3b0x twrp12 gta4lwifi (196d1b57), LineageOS gta4l-common (e09239b4), and the public TWRP 3.7.1_12 image | Apache-2.0 | Kernel/partition/AVB/TWRP config |
 | `device/samsung/gta4l/README.md` | Original reconstruction document | Apache-2.0 | Device tree overview |
@@ -34,16 +34,20 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `device/samsung/gta4l/recovery/root/init.recovery.usb.rc` | Recovered from the public TWRP 3.7.1_12 image; init/fstab headers are Linux Foundation/Qualcomm | BSD-3-Clause-style / Apache-2.0 | Text config only; blobs are gitignored |
 | `device/samsung/gta4l/recovery/root/system/etc/recovery.fstab` | Recovered from the public TWRP 3.7.1_12 image; init/fstab headers are Linux Foundation/Qualcomm | BSD-3-Clause-style / Apache-2.0 | Text config only; blobs are gitignored |
 | `device/samsung/gta4l/recovery/root/system/etc/twrp.flags` | Recovered from the public TWRP 3.7.1_12 image; init/fstab headers are Linux Foundation/Qualcomm | BSD-3-Clause-style / Apache-2.0 | Text config only; blobs are gitignored |
+| `device/samsung/gta4l/recovery/root/system/bin/mount-apfs` | Original reconstruction helper; calls the GPL-2.0 apfs-fuse driver | Apache-2.0 | Read-only APFS mount helper |
+| `device/samsung/gta4l/recovery/root/system/bin/umount-apfs` | Original reconstruction helper; calls the GPL-2.0 apfs-fuse driver | Apache-2.0 | Read-only APFS unmount helper |
 | `device/samsung/gta4l/system.prop` | Recovered from the public TWRP 3.7.1_12 image (device/samsung/gta4l/system.prop block) | Apache-2.0 | No build host/user fields copied |
 | `device/samsung/gta4l/twrp.dependencies` | Derived from YFMARCO47 gta4l dependency pattern | Apache-2.0 | Pins QCOM common/twrp-common |
 | `device/samsung/gta4l/twrp_gta4l.mk` | Derived from YFMARCO47 gta4l (8c608c2d) and SeifHossam17 gta4l 12.1 (bfb77ebc) | Apache-2.0 | LTE product |
 | `device/samsung/gta4l/twrp_gta4lwifi.mk` | Original reconstruction file | Apache-2.0 | Wi-Fi product sharing the gta4l tree |
+| `docs/apfs.md` | Original reconstruction documentation | Apache-2.0 | Read-only APFS usage, limits and credits |
 | `docs/build.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `docs/flashing.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `docs/reconstruction.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `docs/validation.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `manifests/README.md` | Original reconstruction document | Apache-2.0 | Pinned manifest explanation |
 | `scripts/build.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
+| `scripts/fetch-apfs.sh` | Original reconstruction helper | Apache-2.0 | Fetches pinned GPL-2.0 apfs-fuse sources; not tracked |
 | `scripts/fetch-reference.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
 | `scripts/fetch-twrp.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
 | `scripts/import-reference.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |

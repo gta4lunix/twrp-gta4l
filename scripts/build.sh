@@ -49,6 +49,9 @@ if [ -d "$TWRP_DIR/device/qcom/twrp-common" ]; then
      "$TWRP_DIR/device/qcom/twrp-common/crypto_fbe/init.recovery.qcom_decrypt.fbe.rc"
 fi
 
+# Fetch the pinned GPL-2.0 APFS userspace sources into the staged device tree.
+TWRP_DIR="$TWRP_DIR" "$SCRIPT_DIR/fetch-apfs.sh"
+
 export BUILD_USERNAME=android-build
 export BUILD_HOSTNAME=build-host
 export LC_ALL=C

@@ -213,6 +213,13 @@ def main() -> int:
                         f"ref={sha256(ref_file)[:16]} built={sha256(built_file)[:16]}",
                     )
 
+        apfs_meta = built_meta.get("system/bin/apfs-fuse")
+        add(
+            apfs_meta is not None and bool(apfs_meta[0] & 0o111),
+            "apfs-fuse binary",
+            "missing" if apfs_meta is None else f"mode={apfs_meta[0] & 0o777:o}",
+        )
+
         ref_lib = ref_ramdisk / "system/lib64/libminuitwrp.so"
         built_lib = built_ramdisk / "system/lib64/libminuitwrp.so"
         if ref_lib.is_file() and built_lib.is_file():

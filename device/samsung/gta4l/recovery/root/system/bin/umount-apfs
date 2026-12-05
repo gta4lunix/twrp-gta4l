@@ -1,0 +1,18 @@
+#!/system/bin/sh
+#
+# Copyright (C) 2026 gta4l reconstruction contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+# Provenance: original reconstruction helper; unmounts the GPL-2.0 apfs-fuse
+# driver. See CREDITS.md.
+#
+# usage: umount-apfs <mountpoint>
+#
+set -eu
+
+if [ "$#" -ne 1 ]; then
+  echo "usage: umount-apfs <mountpoint>" >&2
+  exit 2
+fi
+
+umount "$1" || umount -l "$1"
