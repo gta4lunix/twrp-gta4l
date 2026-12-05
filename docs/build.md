@@ -57,15 +57,16 @@ Run **Build TWRP gta4l** from the Actions tab. The workflow:
 3. imports the reference prebuilts and blobs;
 4. syncs TWRP 12.1 and the pinned QCOM dependencies;
 5. builds the variant selected by `variant` (`gta4l`, `gta4lwifi` or `both`;
-   default `gta4l`);
+   default `both`);
 6. records the resolved source manifest with `repo manifest -r`;
 7. runs the privacy and credit checks;
 8. uploads artifacts only when `upload_artifact` is enabled.
 
 `upload_artifact` is off by default because the image contains proprietary
 vendor blobs. On a public repository, enable it only together with
-`scripts/fetch-ci-image.sh`, which downloads the image, verifies it and deletes
-the artifact immediately. Uploads use one-day retention as a backstop:
+`scripts/fetch-ci-image.sh`, which downloads the available images (both
+variants by default), verifies them and deletes the artifacts immediately.
+Uploads use one-day retention as a backstop:
 
 ```sh
 scripts/fetch-ci-image.sh --run <run-id>

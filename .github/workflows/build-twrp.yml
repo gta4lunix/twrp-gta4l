@@ -22,7 +22,7 @@ on:
       variant:
         description: 'Device variant to build'
         required: true
-        default: gta4l
+        default: both
         type: choice
         options:
           - gta4l
