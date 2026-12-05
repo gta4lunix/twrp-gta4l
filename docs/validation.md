@@ -16,6 +16,8 @@ Provenance: original reconstruction document; see CREDITS.md.
 - every tracked file under `device/samsung/gta4l/recovery/root`;
 - the `system.prop` block;
 - cpio ownership plus the mode and hash of `system/bin/init` and `sepolicy`;
+- the compiled `TW_ROTATION` value and the touch call order in
+  `libminuitwrp.so`;
 - AVB partition name, algorithm, rollback index, original image size and the
   `SEANDROIDENFORCE` placement.
 
@@ -33,6 +35,9 @@ Run:
 ```sh
 python3 scripts/verify-reference.py --image out/images/twrp-gta4l.img
 ```
+
+The `libminuitwrp` comparison uses `llvm-objdump` (or
+`aarch64-linux-gnu-objdump`); set `LLVM_OBJDUMP` if it is not on `PATH`.
 
 A report is written to `out/verify-reference.txt`. The script returns nonzero
 on critical differences.

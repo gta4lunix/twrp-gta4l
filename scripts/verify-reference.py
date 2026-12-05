@@ -12,6 +12,7 @@ import argparse
 import gzip
 import hashlib
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -54,6 +55,62 @@ def read_list(path: Path) -> list[str]:
         if line and not line.startswith("#"):
             result.append(line)
     return result
+
+
+def find_objdump() -> str | None:
+    env = os.environ.get("LLVM_OBJDUMP")
+    if env and os.access(env, os.X_OK):
+        return env
+    for name in ("llvm-objdump", "aarch64-linux-gnu-objdump"):
+        found = shutil.which(name)
+        if found:
+            return found
+    candidates = []
+    twrp_dir = os.environ.get("TWRP_DIR")
+    if twrp_dir:
+        candidates.append(Path(twrp_dir) / "prebuilts/clang/host/linux-x86/bin/llvm-objdump")
+    candidates.append(REPO_ROOT.parent / "twrp-12.1/prebuilts/clang/host/linux-x86/bin/llvm-objdump")
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
+def disassemble_functions(objdump: str, library: Path) -> dict[str, list[str]]:
+    proc = subprocess.run(
+        [objdump, "-d", "--no-show-raw-insn", str(library)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    functions: dict[str, list[str]] = {}
+    current = None
+    for line in proc.stdout.splitlines():
+        match = re.match(r"^[0-9a-f]+ <([^>]+)>:$", line)
+        if match:
+            current = match.group(1)
+            functions[current] = []
+        elif current is not None:
+            functions[current].append(line)
+    return functions
+
+
+def rotation_immediate(functions: dict[str, list[str]]) -> int | None:
+    for line in functions.get("_Z7gr_initv", []):
+        match = re.search(r"\bmov(?:z)?\s+w4, #(0x[0-9a-fA-F]+|\d+)", line)
+        if match:
+            return int(match.group(1), 0)
+    return None
+
+
+def touch_call_sequence(functions: dict[str, list[str]]) -> list[str]:
+    sequence = []
+    for line in functions.get("_Z6ev_getP11input_eventi", []):
+        if "gr_fb_width" in line:
+            sequence.append("width")
+        elif "gr_fb_height" in line:
+            sequence.append("height")
+    return sequence
 
 
 def parse_cpio(path: Path) -> dict[str, tuple[int, int, int, bytes | None]]:
@@ -155,6 +212,33 @@ def main() -> int:
                         f"critical {name}",
                         f"ref={sha256(ref_file)[:16]} built={sha256(built_file)[:16]}",
                     )
+
+        ref_lib = ref_ramdisk / "system/lib64/libminuitwrp.so"
+        built_lib = built_ramdisk / "system/lib64/libminuitwrp.so"
+        if ref_lib.is_file() and built_lib.is_file():
+            objdump = find_objdump()
+            if not objdump:
+                add(False, "libminuitwrp orientation", "llvm-objdump not found")
+            else:
+                try:
+                    ref_functions = disassemble_functions(objdump, ref_lib)
+                    built_functions = disassemble_functions(objdump, built_lib)
+                    ref_rotation = rotation_immediate(ref_functions)
+                    built_rotation = rotation_immediate(built_functions)
+                    add(
+                        ref_rotation is not None and ref_rotation == built_rotation,
+                        "libminuitwrp rotation",
+                        f"ref={ref_rotation} built={built_rotation}",
+                    )
+                    ref_touch = touch_call_sequence(ref_functions)
+                    built_touch = touch_call_sequence(built_functions)
+                    add(
+                        ref_touch == built_touch,
+                        "libminuitwrp touch",
+                        f"ref={','.join(ref_touch)} built={','.join(built_touch)}",
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    add(False, "libminuitwrp orientation", f"disassembly failed: {exc}")
 
         for name in ("kernel", "dtb", "recovery_dtbo"):
             ref_file = ref_unpacked / name
