@@ -63,8 +63,13 @@ Run **Build TWRP gta4l** from the Actions tab. The workflow:
 8. uploads artifacts only when `upload_artifact` is enabled.
 
 `upload_artifact` is off by default because the image contains proprietary
-vendor blobs. Enable it only in a private repository or after an explicit
-review.
+vendor blobs. On a public repository, enable it only together with
+`scripts/fetch-ci-image.sh`, which downloads the image, verifies it and deletes
+the artifact immediately. Uploads use one-day retention as a backstop:
+
+```sh
+scripts/fetch-ci-image.sh --run <run-id>
+```
 
 CI caches compiler output with `ccache` under `.ccache`; the first run primes
 the cache and later runs reuse unchanged objects. The public reference tar is

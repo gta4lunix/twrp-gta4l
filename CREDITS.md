@@ -83,9 +83,10 @@ The APFS driver is fetched at build time and is not tracked in this repository.
 
 | Source | Revision | Used for | License |
 |---|---|---|---|
-| `sgan81/apfs-fuse` | `66b86bd525e8cb90f9012543be89b1f092b75cf3` | Read-only APFS userspace FUSE driver | GPL-2.0 |
+| `sgan81/apfs-fuse` | `66b86bd525e8cb90f9012543be89b1f092b75cf3` | Read-only APFS userspace FUSE driver | GPL-2.0-or-later |
 | `lzfse` | `e634ca58b4821d9f3d560cdc6df5dec02ffc93fd` | LZFSE decompression used by apfs-fuse | BSD-3-Clause |
-| LineageOS `android_external_ntfs-3g` | `7471d6403640f1cd0878cc2c87279571a497bcb7` | `libfuse-lite` FUSE 2 low-level library and headers | GPL-2.0 |
+| LineageOS `android_external_ntfs-3g` | `7471d6403640f1cd0878cc2c87279571a497bcb7` | `libfuse-lite` FUSE 2 low-level library and headers | LGPLv2 |
+| `patches/apfs-fuse/0001-twrp-libfuse-lite.patch` | original modification | apfs-fuse build changes for TWRP/libfuse-lite | GPL-2.0-or-later |
 
 ## Samsung
 

@@ -57,17 +57,20 @@ library already provided by the recovery's ntfs-3g package and links bzip2
 statically. `scripts/verify-reference.py` checks that the final ramdisk
 contains an executable `/system/bin/apfs-fuse`.
 
+The build applies the tracked patch
+`patches/apfs-fuse/0001-twrp-libfuse-lite.patch` (GPL-2.0-or-later), which
+switches the file to the FUSE 2 low-level API, flattens the include paths and
+adds the modification notice required by the GPL.
+
 Host-side check performed during reconstruction: `apfsutil` from the same
-source read the 32 MB UniXNU `OwnerData` fixture
-(`src/UniXNU-gta4l/out/gta4l/owner-data-fixture/owner-data-32.cdr`) and reported
-its `OwnerData` volume. The tablet test is recorded in
-[validation.md](validation.md).
+source read a 32 MB UniXNU `OwnerData` fixture and reported its `OwnerData`
+volume. The tablet test is recorded in [validation.md](validation.md).
 
 ## Credits
 
-- `sgan81/apfs-fuse`, GPL-2.0, commit
+- `sgan81/apfs-fuse`, GPL-2.0-or-later, commit
   `66b86bd525e8cb90f9012543be89b1f092b75cf3`.
 - `lzfse`, BSD-3-Clause, submodule commit
   `e634ca58b4821d9f3d560cdc6df5dec02ffc93fd`.
-- `libfuse-lite` from LineageOS `android_external_ntfs-3g`, GPL-2.0, revision
+- `libfuse-lite` from LineageOS `android_external_ntfs-3g`, LGPLv2, revision
   `7471d6403640f1cd0878cc2c87279571a497bcb7`.

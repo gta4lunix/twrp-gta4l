@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       upload_artifact:
-        description: 'Upload the built recovery image (private repo only)'
+        description: 'Upload the built recovery image (download and delete it afterwards)'
         required: false
         default: false
         type: boolean
@@ -141,6 +141,7 @@ jobs:
         with:
           name: twrp-${{ matrix.variant }}
           if-no-files-found: error
+          retention-days: 1
           path: |
             out/images/twrp-${{ matrix.variant }}.img
             out/images/twrp-3.7.1_12-0-${{ matrix.variant }}.img.tar

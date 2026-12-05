@@ -12,8 +12,9 @@ only**. The working directory is not a public release.
 
 These are tracked and are part of the public source export:
 
-- `device/samsung/gta4l/` makefiles and text configuration
-- `scripts/`, `tools/`, `docs/`, `manifests/`
+- `device/samsung/gta4l/` makefiles, text configuration and the tracked
+  `mount-apfs`/`umount-apfs` helper scripts
+- `scripts/`, `tools/`, `docs/`, `manifests/`, `patches/`
 - `README.md`, `CREDITS.md`, `NOTICE`, `LICENSE`
 - the GitHub Actions workflow
 
@@ -33,7 +34,9 @@ policy and export helpers outside this public tree; they are optional.
 - `out/reference/` — reference image, unpacked ramdisk, import manifest
 - `device/samsung/gta4l/prebuilt/Image.gz`, `dtb.img`, `dtbo.img`
 - `device/samsung/gta4l/recovery/root/vendor/**`
-- `device/samsung/gta4l/recovery/root/system/bin/**`
+- imported binaries under `device/samsung/gta4l/recovery/root/system/bin/**`
+  (the tracked `mount-apfs` and `umount-apfs` helper scripts are source and are
+  allowed)
 - `device/samsung/gta4l/recovery/root/system/lib64/**`
 - `device/samsung/gta4l/recovery/root/system/etc/init/**`
 - `device/samsung/gta4l/recovery/root/system/etc/vintf/**`
@@ -52,9 +55,15 @@ The built recovery image is **not** a public source release:
 - it may contain vendor build strings;
 - TWRP itself includes GPLv3/Apache-2.0 components.
 
-Do not upload a built image from a public repository. The Actions workflow
-leaves `upload_artifact` off by default. If you distribute an image privately,
-review the GPL source/offer obligations and the vendor blob terms first.
+The Actions workflow leaves `upload_artifact` off by default. If an image is
+uploaded as a temporary artifact, download, verify and delete it with
+`scripts/fetch-ci-image.sh`; artifacts use one-day retention as a backstop.
+Do not leave a built image on a public repository.
+
+If you ever distribute an image, provide the corresponding source: the pinned
+TWRP manifest, apfs-fuse at its pinned commit plus
+`patches/apfs-fuse/`, and Samsung's SM-T505 kernel source page. Review the
+vendor blob terms first.
 
 ## Attribution handles
 

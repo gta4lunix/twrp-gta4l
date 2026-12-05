@@ -38,14 +38,13 @@ actual="$(git -C "$DEST" rev-parse HEAD)"
 [ "$actual" = "$APFS_REV" ] || die "apfs-fuse is at $actual, expected $APFS_REV"
 
 # The recovery build links against the FUSE 2 low-level library already built
-# from external/ntfs-3g (libfuse-lite). That library has no fusermount binary
-# and no fuse_daemonize(), so use the FUSE2 path, flatten the include paths and
-# stay in the foreground (recovery is already the foreground process).
-sed -i \
-  -e 's|#include <fuse/fuse.h>|#include <fuse.h>|' \
-  -e 's|#include <fuse/fuse_lowlevel.h>|#include <fuse_lowlevel.h>|' \
-  -e 's/fuse_daemonize(0);/\/\/ fuse_daemonize(0); not available in libfuse-lite/' \
-  "$DEST/apfsfuse/ApfsFuse.cpp"
+# from external/ntfs-3g (libfuse-lite). Keep the modification in a tracked,
+# GPL-2.0-or-later patch so the change and its notice are reviewable.
+PATCH="$REPO_ROOT/patches/apfs-fuse/0001-twrp-libfuse-lite.patch"
+[ -f "$PATCH" ] || die "apfs-fuse patch is missing: $PATCH"
+git -C "$DEST" reset --hard -q "$APFS_REV"
+git -C "$DEST" submodule update --init --recursive -q
+git -C "$DEST" apply "$PATCH"
 
 [ -f "$DEST/3rdparty/lzfse/src/lzfse_decode.c" ] || die "lzfse submodule is missing"
 

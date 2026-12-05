@@ -53,6 +53,8 @@ copy them back into the public tree.
   `fetch-twrp.sh` → `build.sh`.
 - CI: run the `Build TWRP gta4l` workflow and select `gta4l`, `gta4lwifi` or
   `both`.
+- On a public repository, image artifacts are public. Download and delete them
+  with `scripts/fetch-ci-image.sh`; never leave one uploaded.
 - Never commit prebuilts, vendor blobs, firmware, `out/`, images or archives.
 - Record build and hardware results in [docs/validation.md](docs/validation.md).
 

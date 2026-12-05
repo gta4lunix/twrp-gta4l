@@ -47,7 +47,9 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `docs/validation.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `manifests/README.md` | Original reconstruction document | Apache-2.0 | Pinned manifest explanation |
 | `scripts/build.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
-| `scripts/fetch-apfs.sh` | Original reconstruction helper | Apache-2.0 | Fetches pinned GPL-2.0 apfs-fuse sources; not tracked |
+| `patches/apfs-fuse/0001-twrp-libfuse-lite.patch` | Original modification for the TWRP recovery environment | GPL-2.0-or-later | Applies to apfs-fuse 66b86bd; includes the GPL modification notice |
+| `scripts/fetch-apfs.sh` | Original reconstruction helper | Apache-2.0 | Fetches pinned apfs-fuse sources and applies the tracked patch |
+| `scripts/fetch-ci-image.sh` | Original reconstruction helper | Apache-2.0 | Downloads a CI image and deletes the public artifact |
 | `scripts/fetch-reference.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
 | `scripts/fetch-twrp.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
 | `scripts/import-reference.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |

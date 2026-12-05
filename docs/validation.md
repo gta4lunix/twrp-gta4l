@@ -135,10 +135,8 @@ and touch come from the compiled flags. Hardware cold boot is pending.
 
 ## APFS support (2026-12-05)
 
-- Host check: `apfsutil` from `apfs-fuse` commit `66b86bd5` read the 32 MB
-  UniXNU `OwnerData` fixture
-  (`src/UniXNU-gta4l/out/gta4l/owner-data-fixture/owner-data-32.cdr`) and
-  reported the unencrypted `OwnerData` volume.
+- Host check: `apfsutil` from `apfs-fuse` commit `66b86bd5` read a 32 MB
+  UniXNU `OwnerData` fixture and reported the unencrypted `OwnerData` volume.
 - The recovery build compiles the same source against `libfuse-lite` and
   installs `mount-apfs` / `umount-apfs`; see [apfs.md](apfs.md).
 - The next CI build's verifier checks for an executable
