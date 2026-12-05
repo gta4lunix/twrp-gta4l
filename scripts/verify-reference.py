@@ -223,9 +223,9 @@ def main() -> int:
         flags_file = built_ramdisk / "system/etc/twrp.flags"
         flags_text = flags_file.read_text(errors="replace") if flags_file.is_file() else ""
         add(
-            "/apfs/OS" in flags_text
+            "/apfs_os" in flags_text
             and "apfs_offset=0x104400" in flags_text
-            and "/apfs/SystemOS" in flags_text
+            and "/apfs_systemos" in flags_text
             and "apfs_offset=0x16a600000" in flags_text
             and "/data" in flags_text,
             "APFS dual-mode fstab entries",

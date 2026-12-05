@@ -33,7 +33,9 @@ The current UniXNU userdata layout is:
 | APFS SystemOS | `0x16a600000` | 0 | `DawnUpdate21H461.J120J121J207J208SystemCryptex` |
 
 Both containers are unencrypted. SystemOS is integrity-sealed; the driver reads
-it read-only. Mount points are `/apfs/OS` and `/apfs/SystemOS`.
+it read-only. Mount points are `/apfs_os` and `/apfs_systemos`; they stay at
+one path component because TWRP's `Get_Root_Path()` truncates nested mount
+points.
 
 The **Data** volume is not an APFS container in userdata. It is a custom
 `SHNGDATA` page store whose logical 6 GiB APFS image must be reconstructed from
@@ -44,8 +46,8 @@ The entries live in
 `device/samsung/gta4l/recovery/root/system/etc/twrp.flags`:
 
 ```text
-/apfs/OS            apfs  /dev/block/bootdevice/by-name/userdata  flags=display="APFS OS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x104400,apfs_volume=0"
-/apfs/SystemOS      apfs  /dev/block/bootdevice/by-name/userdata  flags=display="APFS SystemOS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x16a600000,apfs_volume=0"
+/apfs_os            apfs  /dev/block/bootdevice/by-name/userdata  flags=display="APFS OS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x104400,apfs_volume=0"
+/apfs_systemos      apfs  /dev/block/bootdevice/by-name/userdata  flags=display="APFS SystemOS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x16a600000,apfs_volume=0"
 ```
 
 `ignoreblkid` keeps the declared `apfs` type (userdata is not a standalone

@@ -26,10 +26,12 @@
 /data               f2fs        /dev/block/bootdevice/by-name/userdata              noatime,nosuid,nodev,discard,usrquota,grpquota,fsync_mode=nobarrier,reserve_root=32768,resgid=5678,inlinecrypt	latemount,wait,check,,fileencryption=ice,quota,reservedsize=128M,checkpoint=fs
 
 # UniXNU read-only APFS containers inside userdata. TWRP hides these entries
-# when userdata is Android f2fs/ext4, and hides /data when the SHNGROOT
-# wrapper is present. The Data store is not an APFS container and is omitted.
-/apfs/OS            apfs        /dev/block/bootdevice/by-name/userdata              flags=display="APFS OS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x104400,apfs_volume=0"
-/apfs/SystemOS      apfs        /dev/block/bootdevice/by-name/userdata              flags=display="APFS SystemOS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x16a600000,apfs_volume=0"
+# when userdata is Android f2fs/ext4, and hides /data and /storage when the
+# SHNGROOT wrapper is present. The Data store is not an APFS container and is
+# omitted. Keep the mount points at the top level: TWRP's Get_Root_Path()
+# truncates nested paths such as /apfs/OS to /apfs.
+/apfs_os            apfs        /dev/block/bootdevice/by-name/userdata              flags=display="APFS OS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x104400,apfs_volume=0"
+/apfs_systemos      apfs        /dev/block/bootdevice/by-name/userdata              flags=display="APFS SystemOS";ignoreblkid;fsflags="ro,noatime,apfs_offset=0x16a600000,apfs_volume=0"
 
 /modem              emmc		/dev/block/bootdevice/by-name/apnhlos               flags=backup=1;display="Modem"
 /mdm                emmc		/dev/block/bootdevice/by-name/modem                 flags=backup=1;display="Mdm"
