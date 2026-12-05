@@ -220,6 +220,13 @@ def main() -> int:
             "missing" if apfs_meta is None else f"mode={apfs_meta[0] & 0o777:o}",
         )
 
+        erofs_meta = built_meta.get("system/bin/erofsfuse")
+        add(
+            erofs_meta is not None and bool(erofs_meta[0] & 0o111),
+            "erofsfuse binary",
+            "missing" if erofs_meta is None else f"mode={erofs_meta[0] & 0o777:o}",
+        )
+
         flags_file = built_ramdisk / "system/etc/twrp.flags"
         flags_text = flags_file.read_text(errors="replace") if flags_file.is_file() else ""
         add(
@@ -235,8 +242,10 @@ def main() -> int:
         recovery_binary = built_ramdisk / "system/bin/recovery"
         recovery_bytes = recovery_binary.read_bytes() if recovery_binary.is_file() else b""
         add(
-            b"APFS dual-mode" in recovery_bytes and b"read-only APFS" in recovery_bytes,
-            "APFS dual-mode recovery code",
+            b"APFS dual-mode" in recovery_bytes
+            and b"read-only APFS" in recovery_bytes
+            and b"read-only EROFS" in recovery_bytes,
+            "APFS/EROFS dual-mode recovery code",
             "missing dual-mode log strings",
         )
 

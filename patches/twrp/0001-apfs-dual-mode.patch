@@ -2,10 +2,12 @@
 # Provenance: original modification for the TWRP gta4l reconstruction.
 # Applies to TeamWin android_bootable_recovery
 # 5c3d206a5eeb3d446bcda8248a405a4b278bab5c.
-# The modified files keep their upstream GPL-3.0-or-later notices.
+# Adds read-only APFS and EROFS FUSE mount branches and the SHNGROOT
+# UniXNU/Android partition filter. The modified files keep their upstream
+# GPL-3.0-or-later notices.
 
 diff --git a/partition.cpp b/partition.cpp
-index 184cb16..1f53bcd 100755
+index 184cb16..439980e 100755
 --- a/partition.cpp
 +++ b/partition.cpp
 @@ -16,6 +16,12 @@
@@ -14,8 +16,8 @@ index 184cb16..1f53bcd 100755
  
 +/*
 + * Modified for the TWRP gta4l reconstruction, 2026-12-05: add read-only APFS
-+ * mounts through apfs-fuse and keep them out of Wipe/Format. This file
-+ * remains licensed under GPL-3.0-or-later.
++ * and EROFS mounts through FUSE drivers and keep them out of Wipe/Format.
++ * This file remains licensed under GPL-3.0-or-later.
 + */
 +
  #include <stdio.h>
@@ -35,7 +37,7 @@ index 184cb16..1f53bcd 100755
  	Can_Be_Mounted = true;
 -	Can_Be_Wiped = true;
 +	// APFS is read-only: never expose it in Wipe or Format.
-+	Can_Be_Wiped = (Fstab_File_System != "apfs");
++	Can_Be_Wiped = (Fstab_File_System != "apfs" && Fstab_File_System != "erofs");
  
  	// Make the mount point folder if it doesn't exist
  	Make_Dir(Mount_Point, Display_Error);
@@ -61,7 +63,7 @@ index 184cb16..1f53bcd 100755
  bool TWPartition::Mount(bool Display_Error) {
  	int exfat_mounted = 0;
  	unsigned int flags = Mount_Flags;
-@@ -1597,6 +1620,43 @@ bool TWPartition::Mount(bool Display_Error) {
+@@ -1597,6 +1620,64 @@ bool TWPartition::Mount(bool Display_Error) {
  
  	// Check the current file system before mounting
  	Check_FS_Type();
@@ -100,6 +102,27 @@ index 184cb16..1f53bcd 100755
 +			return false;
 +		}
 +		LOGINFO("Mounted '%s' as read-only APFS\n", Mount_Point.c_str());
++		return true;
++	}
++	if (Fstab_File_System == "erofs" && TWFunc::Path_Exists("/system/bin/erofsfuse")) {
++		// The stock kernel has CONFIG_EROFS_FS disabled and enforces module
++		// signatures. Mount Android EROFS logical partitions (including the
++		// super/system/vendor/product/odm dm devices) read-only through the
++		// userspace FUSE driver. erofsfuse daemonizes after the mount is live.
++		string cmd = "/system/bin/erofsfuse -o ro " + Actual_Block_Device + " " + Mount_Point;
++		LOGINFO("cmd: %s\n", cmd.c_str());
++		string result;
++		if (TWFunc::Exec_Cmd(cmd, result, false) != 0) {
++			LOGINFO("erofsfuse failed to mount '%s': %s\n", Mount_Point.c_str(), result.c_str());
++			if (Display_Error)
++				gui_msg(Msg(msg::kError, "fail_mount=Failed to mount '{1}' ({2})")(Mount_Point)("erofsfuse"));
++			return false;
++		}
++		if (!Is_Mounted()) {
++			LOGINFO("erofsfuse reported success but '%s' is not mounted\n", Mount_Point.c_str());
++			return false;
++		}
++		LOGINFO("Mounted '%s' as read-only EROFS via FUSE\n", Mount_Point.c_str());
 +		return true;
 +	}
  	if (Current_File_System == "exfat" && TWFunc::Path_Exists("/system/bin/exfat-fuse")) {

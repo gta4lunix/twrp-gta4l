@@ -84,3 +84,54 @@ LOCAL_CFLAGS := \
 LOCAL_SHARED_LIBRARIES := libfuse-lite libz
 LOCAL_MODULE_PATH := $(TARGET_RECOVERY_ROOT_OUT)/system/bin
 include $(BUILD_EXECUTABLE)
+
+# Read-only EROFS userspace driver for Android super logical partitions.
+# The stock Samsung kernel has CONFIG_EROFS_FS disabled and enforces module
+# signatures, so EROFS is mounted through the same FUSE 2 high-level library
+# that TWRP already builds. The AOSP erofs-utils source is part of the pinned
+# TWRP manifest (external/erofs-utils).
+EROFSPATH := ../../../external/erofs-utils
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := erofsfuse
+LOCAL_MODULE_TAGS := optional
+LOCAL_SRC_FILES := \
+    $(EROFSPATH)/fuse/main.c \
+    $(EROFSPATH)/fuse/dir.c \
+    $(EROFSPATH)/lib/config.c \
+    $(EROFSPATH)/lib/io.c \
+    $(EROFSPATH)/lib/cache.c \
+    $(EROFSPATH)/lib/super.c \
+    $(EROFSPATH)/lib/inode.c \
+    $(EROFSPATH)/lib/xattr.c \
+    $(EROFSPATH)/lib/exclude.c \
+    $(EROFSPATH)/lib/namei.c \
+    $(EROFSPATH)/lib/data.c \
+    $(EROFSPATH)/lib/compress.c \
+    $(EROFSPATH)/lib/compressor.c \
+    $(EROFSPATH)/lib/zmap.c \
+    $(EROFSPATH)/lib/decompress.c \
+    $(EROFSPATH)/lib/compressor_lz4.c
+LOCAL_C_INCLUDES := \
+    $(LOCAL_PATH)/$(EROFSPATH)/include \
+    $(LOCAL_PATH)/$(EROFSPATH)/lib \
+    $(LOCAL_PATH)/$(EROFSPATH)/fuse \
+    bootable/recovery/fuse/include \
+    bootable/recovery/fuse/android \
+    external/lz4/lib
+LOCAL_CFLAGS := \
+    -D_FILE_OFFSET_BITS=64 \
+    -DFUSE_USE_VERSION=26 \
+    -DPACKAGE_VERSION=\"1.5\" \
+    -DHAVE_FALLOCATE \
+    -DHAVE_LINUX_TYPES_H \
+    -DHAVE_LIBSELINUX \
+    -DLZ4_ENABLED \
+    -Wno-error \
+    -Wno-unused-parameter \
+    -Wno-sign-compare \
+    -Wno-pointer-arith
+LOCAL_SHARED_LIBRARIES := libcutils libselinux libutils
+LOCAL_STATIC_LIBRARIES := libfusetwrp liblz4
+LOCAL_MODULE_PATH := $(TARGET_RECOVERY_ROOT_OUT)/system/bin
+include $(BUILD_EXECUTABLE)

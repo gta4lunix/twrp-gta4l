@@ -87,7 +87,18 @@ The APFS driver is fetched at build time and is not tracked in this repository.
 | `lzfse` | `e634ca58b4821d9f3d560cdc6df5dec02ffc93fd` | LZFSE decompression used by apfs-fuse | BSD-3-Clause |
 | LineageOS `android_external_ntfs-3g` | `7471d6403640f1cd0878cc2c87279571a497bcb7` | `libfuse-lite` FUSE 2 low-level library and headers | LGPLv2 |
 | `patches/apfs-fuse/0001-twrp-libfuse-lite.patch` | original modification | apfs-fuse build changes for TWRP/libfuse-lite | GPL-2.0-or-later |
-| `patches/twrp/0001-apfs-dual-mode.patch` | original modification | Dual-mode APFS Mount entries and `SHNGROOT` detection in TWRP | GPL-3.0-or-later |
+| `patches/twrp/0001-apfs-dual-mode.patch` | original modification | Dual-mode APFS/EROFS Mount entries and `SHNGROOT` detection in TWRP | GPL-3.0-or-later |
+
+### EROFS support
+
+The EROFS driver is built from the AOSP source already pinned in the TWRP
+manifest; no new prebuilt blob is tracked.
+
+| Source | Revision | Used for | License |
+|---|---|---|---|
+| AOSP `platform/external/erofs-utils` | pinned TWRP manifest (`out/manifest-pinned.xml`) | `erofsfuse` read-only userspace EROFS driver | GPL-2.0-or-later; `lib/` is GPL-2.0-or-later or MIT |
+| TWRP `bootable/recovery/fuse` | `5c3d206a5eeb3d446bcda8248a405a4b278bab5c` | `libfusetwrp` FUSE 2 high-level library | LGPL-2.1 / BSD-style libfuse terms |
+| AOSP `platform/external/lz4` | pinned TWRP manifest | LZ4 decompression used by EROFS | BSD-2-Clause |
 
 ## Samsung
 

@@ -21,6 +21,10 @@ Third-party components
   fetched at build time for read-only APFS support and not distributed in this
   source repository. `libfuse-lite` from LineageOS
   `android_external_ntfs-3g` (LGPLv2) is built into the recovery image.
+- AOSP `external/erofs-utils` (GPL-2.0-or-later; `lib/` also MIT), TWRP's
+  `bootable/recovery/fuse` library (LGPL-2.1 / BSD-style libfuse terms) and
+  AOSP `external/lz4` (BSD-2-Clause), built into the recovery image for
+  read-only Android EROFS mounts.
 - Linux Foundation and Qualcomm recovery init/fstab files. BSD-3-Clause-style
   license; original headers are retained.
 - Samsung stock kernel, DTB, DTBO, HAL blobs and touch firmware. The kernel is

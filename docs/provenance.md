@@ -19,7 +19,7 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `LICENSE` | Apache License 2.0 text | Apache-2.0 | Standard license text |
 | `NOTICE` | Original notice file | Apache-2.0 | Third-party notices |
 | `README.md` | Original reconstruction document | Apache-2.0 | Project overview |
-| `device/samsung/gta4l/Android.mk` | Original reconstruction file; conventional AOSP device-tree entry point | Apache-2.0 | Build entry point; defines the apfs-fuse module |
+| `device/samsung/gta4l/Android.mk` | Original reconstruction file; conventional AOSP device-tree entry point | Apache-2.0 | Build entry point; defines the apfs-fuse and erofsfuse modules |
 | `device/samsung/gta4l/AndroidProducts.mk` | Original reconstruction file | Apache-2.0 | Lunch targets |
 | `device/samsung/gta4l/BoardConfig.mk` | Derived from YFMARCO47 gta4l (8c608c2d), SeifHossam17 gta4l 12.1 (bfb77ebc), juic3b0x twrp12 gta4lwifi (196d1b57), LineageOS gta4l-common (e09239b4), and the public TWRP 3.7.1_12 image | Apache-2.0 | Kernel/partition/AVB/TWRP config |
 | `device/samsung/gta4l/README.md` | Original reconstruction document | Apache-2.0 | Device tree overview |
@@ -41,6 +41,7 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `device/samsung/gta4l/twrp_gta4l.mk` | Derived from YFMARCO47 gta4l (8c608c2d) and SeifHossam17 gta4l 12.1 (bfb77ebc) | Apache-2.0 | LTE product |
 | `device/samsung/gta4l/twrp_gta4lwifi.mk` | Original reconstruction file | Apache-2.0 | Wi-Fi product sharing the gta4l tree |
 | `docs/apfs.md` | Original reconstruction documentation | Apache-2.0 | Read-only APFS usage, limits and credits |
+| `docs/erofs.md` | Original reconstruction documentation | Apache-2.0 | Read-only Android EROFS FUSE support, limits and credits |
 | `docs/build.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `docs/flashing.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
 | `docs/reconstruction.md` | Original reconstruction documentation | Apache-2.0 | See CREDITS.md |
@@ -48,7 +49,7 @@ Every tracked file is listed here. Imported binaries, proprietary blobs, firmwar
 | `manifests/README.md` | Original reconstruction document | Apache-2.0 | Pinned manifest explanation |
 | `scripts/build.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
 | `patches/apfs-fuse/0001-twrp-libfuse-lite.patch` | Original modification for the TWRP recovery environment | GPL-2.0-or-later | Applies to apfs-fuse 66b86bd; includes the GPL modification notice |
-| `patches/twrp/0001-apfs-dual-mode.patch` | Original modification for the TWRP recovery environment | GPL-3.0-or-later | Applies to bootable/recovery 5c3d206a; includes the GPL modification notice |
+| `patches/twrp/0001-apfs-dual-mode.patch` | Original modification for the TWRP recovery environment | GPL-3.0-or-later | Applies to bootable/recovery 5c3d206a; adds read-only APFS/EROFS mounts and the SHNGROOT filter; includes the GPL modification notice |
 | `scripts/fetch-apfs.sh` | Original reconstruction helper | Apache-2.0 | Fetches pinned apfs-fuse sources and applies the tracked patch |
 | `scripts/fetch-ci-image.sh` | Original reconstruction helper | Apache-2.0 | Downloads a CI image and deletes the public artifact |
 | `scripts/fetch-reference.sh` | Original reconstruction helper | Apache-2.0 | Source-specific notes in each file |
