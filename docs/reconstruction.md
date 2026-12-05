@@ -11,9 +11,11 @@ The public SourceForge image `twrp-3.7.1_12-0-gta4l.img.tar` and the owner's
 captured `RECOVERY` partition were compared:
 
 - the first **100,663,296 bytes are byte-for-byte identical**;
-- the captured partition is **103,546,880 bytes**, so the remainder is padding;
-- the public tar's `recovery.img` is the exact image that was running on the
-  tablet.
+- the captured partition is **103,546,880 bytes**, so the remaining 2,883,584
+  bytes are outside the signed image; they hold stale data from an older
+  recovery image, including an old AVB footer at the very end of the partition;
+- the public tar's `recovery.img` is the exact signed image that was running on
+  the tablet; the GPT partition simply has extra space after it.
 
 This gives an authoritative reference for the payload, not just a similar
 build.
@@ -59,8 +61,8 @@ The exact private 12.1 device-tree text is not published. The following are
 reconstructed from the reference image and public trees and should be verified
 on hardware:
 
-- TWRP theme/orientation/brightness values;
-- whether `TARGET_RECOVERY_DEFAULT_ROTATION` should remain `ROTATION_LEFT`;
+- TWRP theme/orientation/brightness values (the reconstruction uses
+  `TW_THEME := landscape_hdpi` and omits the portrait rotation overrides);
 - haptics and charger behaviour;
 - exact TWRP base revision (the `twrp-12.1` branch is rolling);
 - ramdisk size and any TWRP base differences.
@@ -76,7 +78,8 @@ generic tree:
 
 - boot: 100,663,296 bytes
 - recovery: 103,546,880 bytes on the GPT; the reference image is signed to
-  100,663,296 bytes
+  100,663,296 bytes, and the trailing 2,883,584 bytes are outside the signed
+  image
 - DTBO: 25,165,824 bytes
 - metadata: 16,777,216 bytes
 - cache: 209,715,200 bytes

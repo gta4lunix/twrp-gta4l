@@ -15,6 +15,7 @@ Provenance: original reconstruction document; see CREDITS.md.
 - every file listed in `proprietary-files.txt`;
 - every tracked file under `device/samsung/gta4l/recovery/root`;
 - the `system.prop` block;
+- cpio ownership plus the mode and hash of `system/bin/init` and `sepolicy`;
 - AVB partition name, algorithm, rollback index, original image size and the
   `SEANDROIDENFORCE` placement.
 
@@ -94,8 +95,24 @@ on commit `dfd9732` built both variants:
 Both images are 100,663,296 bytes, carry `SEANDROIDENFORCE`, and use the
 reference AVB test key (`2597c218aae470a130f61162feaae70afd97f011`). Build
 user/host are the neutral `android-build` / `build-host`. The `gta4l` image
-has been written to RECOVERY; neither image has been booted, and hardware
-validation is still pending.
+from this run was written to RECOVERY but never booted; it was later replaced.
+
+## CI build result, landscape (2026-12-05)
+
+Run [47495048763](https://github.com/gta4lunix/twrp-gta4l/actions/runs/47495048763)
+on commit `d62cbd7` built the landscape variant of both targets:
+
+| Variant | Reference checks | Image SHA-256 | Odin tar SHA-256 |
+|---|---|---|---|
+| `gta4l` | 229 passed, 0 failed | `af8d46c890674198e20ac1e0cd22dfd4a524d81d8c531e479074a6abbd150027` | `886b0d8202ca43116005e70e433d5a486273c4853c7283560e01fee11af4edfd` |
+| `gta4lwifi` | 229 passed, 0 failed | `e6fbad7f570dcff1b95d29b2d22c6a2321c7adbd4319e33615e2c61d84a7b3f9` | `2144ce45a15eba3978db4820b36f3a0bc49e862b5417e35351d873a3827b5a50` |
+
+The run's own report used the 224-check verifier present at `d62cbd7`; the
+current 229-check verifier passes over both downloaded artifacts. Both
+ramdisks are root-owned (`0:0`), have no `ro.minui.default_rotation` property,
+and point `twres/ui.xml` at `landscape.xml` with a 1920x1200 resolution. The
+`gta4l` image is the final candidate; its device write and cold boot are
+recorded below.
 
 ## Device write (2026-12-05)
 
@@ -105,11 +122,31 @@ validation is still pending.
 - Wrote `twrp-gta4l.img` (`86f8d7d72ba383b5b738cb7f3ca5510a7dee5c0a5386d8f19df7fe1e9a995712`,
   100,663,296 bytes) to `/dev/block/by-name/recovery` with
   `dd bs=4096 conv=fsync`.
-- Readback: the image range matched `86f8d7d7…`; the full 103,546,880-byte
-  partition matched `28d74dfb…`; EFS and `sec_efs` were unchanged.
+- Readback: the 100,663,296-byte image range matched `86f8d7d7…`; the full
+  103,546,880-byte partition matched `28d74dfb…`; EFS and `sec_efs` were
+  unchanged. The partition is larger than the signed image; its trailing
+  2,883,584 bytes are outside the AVB image and were preserved by the write.
 - The previous full partition was backed up and hash-verified before the write.
 - No reboot was issued. The new recovery becomes active only when the owner
   boots recovery.
+
+## Root-ownership fix and landscape test (2026-12-05)
+
+The first hand-repacked images did not cold-boot; the cause is described in the
+next section. Two root-owned test images were then built and written:
+
+| Test | Image SHA-256 | Full partition SHA-256 | Result |
+|---|---|---|---|
+| Landscape theme, inherited rotation | `e706146b6ddb024f19e4118d4159b53700c3cde0ada3168c9f3a71308ad7260b` | `24eab622a2f2b1065b54270da5848b75afb9c73a9d9b1ccf0939e61b8348260b` | Cold booted; UI still vertical |
+| Rotation overrides removed | `c6e2362854d1d07258c27a9d618e1037bea233d1d0cecb8975928c73f06739a6` | `8d426f47f09d411c3a2a3570795a598f9a93ac457d8d03d2563882e471e2d820` | Cold boot pending |
+
+Both images were verified root-owned and 229/229 before writing. The image
+range read back matched in each case, and EFS and `sec_efs` remained unchanged.
+The vertical result came from
+`ro.minui.default_rotation=ROTATION_LEFT`, which the old ramdisk still carried;
+the second test removes it. The clean landscape CI image shares the same
+`twres/ui.xml`, `system/bin/init` and `sepolicy` as the second test; its
+`prop.default` differs only in build timestamps.
 
 ## Cold-boot diagnosis (2026-12-05)
 
@@ -128,3 +165,6 @@ CI-built and reference ramdisks are `0:0`. Init could not relabel a non-root
 non-root cpio entry and checks the mode and hash of `system/bin/init` and
 `sepolicy` against the reference. Do not hand-repack with plain `cpio` unless
 ownership is forced to `0:0` and the metadata gate passes.
+
+After the fix, a root-owned landscape ramdisk cold-booted on the tablet. The
+earlier uid-1000 repacks all rebooted to download mode instead.
