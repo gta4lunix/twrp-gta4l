@@ -43,7 +43,8 @@ read-only through `erofsfuse`, a userspace FUSE driver built from the AOSP
 tracked.
 
 `patches/twrp/0001-apfs-dual-mode.patch` adds the EROFS mount branch: when the
-fstab type is `erofs` and `/system/bin/erofsfuse` exists, TWRP runs
+detected filesystem (or the fstab type) is `erofs` and
+`/system/bin/erofsfuse` exists, TWRP runs
 
 ```sh
 /system/bin/erofsfuse -o ro <device> <mountpoint>

@@ -7,7 +7,7 @@
 # GPL-3.0-or-later notices.
 
 diff --git a/partition.cpp b/partition.cpp
-index 184cb16..439980e 100755
+index 184cb16..74ef6b2 100755
 --- a/partition.cpp
 +++ b/partition.cpp
 @@ -16,6 +16,12 @@
@@ -63,7 +63,7 @@ index 184cb16..439980e 100755
  bool TWPartition::Mount(bool Display_Error) {
  	int exfat_mounted = 0;
  	unsigned int flags = Mount_Flags;
-@@ -1597,6 +1620,64 @@ bool TWPartition::Mount(bool Display_Error) {
+@@ -1597,6 +1620,69 @@ bool TWPartition::Mount(bool Display_Error) {
  
  	// Check the current file system before mounting
  	Check_FS_Type();
@@ -104,7 +104,12 @@ index 184cb16..439980e 100755
 +		LOGINFO("Mounted '%s' as read-only APFS\n", Mount_Point.c_str());
 +		return true;
 +	}
-+	if (Fstab_File_System == "erofs" && TWFunc::Path_Exists("/system/bin/erofsfuse")) {
++	if ((Fstab_File_System == "erofs" || Current_File_System == "erofs") &&
++	    TWFunc::Path_Exists("/system/bin/erofsfuse")) {
++		// The fstab may list both ext4 and erofs for the same logical
++		// partition; blkid decides the actual type. Treat a detected EROFS
++		// partition as read-only even if the fstab line said ext4.
++		Can_Be_Wiped = false;
 +		// The stock kernel has CONFIG_EROFS_FS disabled and enforces module
 +		// signatures. Mount Android EROFS logical partitions (including the
 +		// super/system/vendor/product/odm dm devices) read-only through the
