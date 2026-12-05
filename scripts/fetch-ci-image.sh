@@ -6,7 +6,8 @@
 # Provenance: original reconstruction helper; see CREDITS.md.
 #
 # Waits for a CI run, downloads the available image artifacts, verifies their
-# reports and deletes the artifacts. Images stay under out/ci/<run>/<variant>.
+# reports and deletes the artifacts only after every available image is safely
+# stored locally. Images stay under out/ci/<run>/<variant>.
 #
 # usage: scripts/fetch-ci-image.sh --run <run-id> [--variant both|gta4l|gta4lwifi] [--dest DIR]
 #
@@ -65,25 +66,18 @@ delete_artifact() {
   fi
 }
 
-cleanup() {
-  local variant
-  for variant in $VARIANTS; do
-    delete_artifact "twrp-$variant" >/dev/null 2>&1 || true
-  done
-}
-trap cleanup EXIT
-
 echo "Waiting for run $RUN..."
+run_ok=1
 if ! gh run watch "$RUN" -R "$REPO_SLUG" --exit-status --interval 30; then
-  echo "run $RUN did not succeed; removing any uploaded image artifacts" >&2
-  for variant in $VARIANTS; do
-    delete_artifact "twrp-$variant"
-  done
-  exit 1
+  run_ok=0
+  echo "run $RUN reported failure; processing any available artifacts" >&2
 fi
 
 available="$(artifact_names || true)"
 downloaded=0
+failed=0
+delete_list=""
+
 for variant in $VARIANTS; do
   artifact="twrp-$variant"
   if ! printf '%s\n' "$available" | grep -qx "$artifact"; then
@@ -95,14 +89,14 @@ for variant in $VARIANTS; do
   mkdir -p "$variant_dir"
   if ! gh run download "$RUN" -R "$REPO_SLUG" -n "$artifact" -D "$variant_dir"; then
     echo "could not download $artifact" >&2
-    delete_artifact "$artifact"
+    failed=1
     continue
   fi
 
   IMG="$variant_dir/out/images/twrp-$variant.img"
   if [ ! -f "$IMG" ]; then
     echo "image missing from $artifact" >&2
-    delete_artifact "$artifact"
+    failed=1
     continue
   fi
 
@@ -113,28 +107,52 @@ for variant in $VARIANTS; do
   REPORT="$variant_dir/out/verify-reference.txt"
   if [ -f "$REPORT" ]; then
     if grep -q '^FAIL' "$REPORT"; then
-      delete_artifact "$artifact"
-      die "verify report for $variant contains failures"
+      echo "verify report for $variant contains failures" >&2
+      failed=1
+      continue
     fi
     echo "  verify: $(grep -c '^PASS' "$REPORT") passed, 0 failed"
   fi
 
+  if [ -f "$REFERENCE_DIR/recovery.img" ]; then
+    if ! python3 "$SCRIPT_DIR/verify-reference.py" \
+        --image "$IMG" \
+        --variant "$variant" \
+        --reference-dir "$REFERENCE_DIR" \
+        --avbtool "$DEVICE_DIR/tools/avbtool.py" \
+        --report "$variant_dir/verify-downloaded.txt"; then
+      echo "local verification failed for $variant" >&2
+      failed=1
+      continue
+    fi
+  fi
+
+  downloaded=$((downloaded + 1))
+  delete_list="$delete_list $artifact"
+done
+
+if [ "$failed" -ne 0 ]; then
+  echo "not deleting public artifacts: not every available image was downloaded and verified" >&2
+  exit 1
+fi
+
+if [ "$downloaded" -eq 0 ]; then
+  die "no image artifacts were available for run $RUN"
+fi
+
+# Every available image is now local and verified. Only now remove the public
+# artifacts, so a failed or interrupted download can never leave us without a
+# copy.
+for artifact in $delete_list; do
   delete_artifact "$artifact"
   if gh api "repos/$REPO_SLUG/actions/runs/$RUN/artifacts" \
       --jq ".artifacts[] | select(.name==\"$artifact\") | .id" | grep -q .; then
     die "artifact $artifact is still present after deletion"
   fi
-
-  if [ -f "$REFERENCE_DIR/recovery.img" ]; then
-    python3 "$SCRIPT_DIR/verify-reference.py" \
-      --image "$IMG" \
-      --variant "$variant" \
-      --reference-dir "$REFERENCE_DIR" \
-      --avbtool "$DEVICE_DIR/tools/avbtool.py" \
-      --report "$variant_dir/verify-downloaded.txt"
-  fi
-  downloaded=$((downloaded + 1))
 done
 
-[ "$downloaded" -gt 0 ] || die "no image artifacts were available for run $RUN"
 echo "downloaded $downloaded image artifact(s); public artifacts deleted"
+if [ "$run_ok" -eq 0 ]; then
+  echo "warning: CI run reported failure; available images are local" >&2
+  exit 1
+fi
