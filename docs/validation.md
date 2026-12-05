@@ -252,10 +252,13 @@ hashed on the device:
 | `dyld_shared_cache_arm64.11` | 111,951,872 | `52a53135221ec94a15404877d57de51031e08451fc7daf0bc94bc19fe22a7ce6` |
 
 Both hashes match the host 21H461 extraction. At offset `0x2b5fc7c`,
-`.17` contains `28 00 79 1e e8 27 00 29 48 93 1a 90 08 a9 47 f9` (the setter
-bytes `2800791e`); `.11` contains `20 00 20 d4 01 73 27 90 21 24 45 f9 30 69
-27 d0` at the same offset. This confirms the device runs the same stock caches
-the payload was patched against.
+`.17` contains `28 00 79 1e e8 27 00 29 48 93 1a 90 08 a9 47 f9` — the
+setter `fcvtzu w8,d1` followed by the `stp w8,w9,[sp]` return target. `.11`
+contains `20 00 20 d4 01 73 27 90 21 24 45 f9 30 69 27 d0` at the same offset,
+not the setter. Whole-file equality also confirms that the cave padding at
+`0x2b5b840` (20 zero bytes) and the `.11` E-table originals at `0x587944` are
+the same stock bytes. This confirms the device runs the same stock caches the
+payload was patched against.
 
 The OS/SystemOS mounts do not contain the unified logs, crash reports or
 `com.apple.iokit.IOMobileGraphicsFamily` preference; those live on Data. They
@@ -282,7 +285,7 @@ container were read with the host `apfsutil`:
 Both mounted read-only at `/apfs_os` (`-s 0x104400`) and `/apfs_systemos`
 (`-s 0x16a600000`), listed `private-dir/` and `root/`, and unmounted cleanly.
 This matches the porting agent's layout table; no offsets, UUIDs, labels or
-encryption states changed.
+encryption states changed. No write, wipe or format was performed.
 
 ## Device write (2026-12-05)
 
