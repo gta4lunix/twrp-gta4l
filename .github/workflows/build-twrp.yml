@@ -19,6 +19,15 @@ on:
         required: false
         default: gta4l
         type: string
+      variant:
+        description: 'Device variant to build'
+        required: true
+        default: gta4l
+        type: choice
+        options:
+          - gta4l
+          - gta4lwifi
+          - both
 
 permissions:
   contents: read
@@ -34,15 +43,30 @@ env:
   TWRP_DIR: ${{ github.workspace }}/twrp-12.1
 
 jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      variants: ${{ steps.matrix.outputs.variants }}
+    steps:
+      - name: Select variants
+        id: matrix
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          case "$VARIANT" in
+            gta4l|gta4lwifi) echo "variants=[\"$VARIANT\"]" >> "$GITHUB_OUTPUT" ;;
+            both) echo 'variants=["gta4l","gta4lwifi"]' >> "$GITHUB_OUTPUT" ;;
+            *) echo "unknown variant: $VARIANT" >&2; exit 1 ;;
+          esac
+
   build:
+    needs: setup
     runs-on: ubuntu-22.04
     timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        variant:
-          - gta4l
-          - gta4lwifi
+        variant: ${{ fromJSON(needs.setup.outputs.variants) }}
 
     steps:
       - name: Check out
@@ -72,6 +96,12 @@ jobs:
         with:
           distribution: zulu
           java-version: '8'
+
+      - name: Cache the public reference image
+        uses: actions/cache@v4
+        with:
+          path: out/reference/twrp-3.7.1_12-0-gta4l.img.tar
+          key: twrp-reference-32c464ad9ca3a7955591195eb2a25cbcede2adf10d26289adbc3f22e33dedb91
 
       - name: Fetch and verify the reference image
         run: scripts/fetch-reference.sh

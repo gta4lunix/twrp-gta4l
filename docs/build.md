@@ -56,7 +56,8 @@ Run **Build TWRP gta4l** from the Actions tab. The workflow:
 2. downloads and verifies the public reference image;
 3. imports the reference prebuilts and blobs;
 4. syncs TWRP 12.1 and the pinned QCOM dependencies;
-5. builds `gta4l` and `gta4lwifi`;
+5. builds the variant selected by `variant` (`gta4l`, `gta4lwifi` or `both`;
+   default `gta4l`);
 6. records the resolved source manifest with `repo manifest -r`;
 7. runs the privacy and credit checks;
 8. uploads artifacts only when `upload_artifact` is enabled.

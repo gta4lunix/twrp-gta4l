@@ -33,9 +33,25 @@ mkdir -p "$REFERENCE_DIR"
 if [ ! -f "$TAR_PATH" ] || [ "$(sha256 "$TAR_PATH")" != "$REFERENCE_TAR_SHA256" ]; then
   echo "Downloading the public reference image..."
   tmp="$TAR_PATH.part"
-  curl -L --fail --retry 3 --retry-delay 2 \
-    -A 'twrp-gta4l-reconstruction/1.0' \
-    -o "$tmp" "$REFERENCE_URL"
+  attempt=1
+  while [ "$attempt" -le 5 ]; do
+    if curl -L --fail --retry 5 --retry-all-errors --retry-delay 5 \
+      --continue-at - -A 'twrp-gta4l-reconstruction/1.0' \
+      -o "$tmp" "$REFERENCE_URL"; then
+      break
+    fi
+    rc=$?
+    echo "download attempt $attempt failed (curl exit $rc); resuming..." >&2
+    attempt=$((attempt + 1))
+    sleep 5
+  done
+  if [ "$attempt" -gt 5 ] || [ ! -s "$tmp" ]; then
+    echo "resume failed; restarting the download from scratch" >&2
+    rm -f "$tmp"
+    curl -L --fail --retry 10 --retry-all-errors --retry-delay 5 \
+      -A 'twrp-gta4l-reconstruction/1.0' \
+      -o "$tmp" "$REFERENCE_URL"
+  fi
   mv "$tmp" "$TAR_PATH"
 fi
 check_sha "$TAR_PATH" "$REFERENCE_TAR_SHA256"

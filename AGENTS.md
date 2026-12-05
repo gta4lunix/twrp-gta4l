@@ -51,7 +51,8 @@ copy them back into the public tree.
   files.
 - Local flow: `fetch-reference.sh` → `import-reference.sh` →
   `fetch-twrp.sh` → `build.sh`.
-- CI: run the `Build TWRP gta4l` workflow; it builds `gta4l` and `gta4lwifi`.
+- CI: run the `Build TWRP gta4l` workflow and select `gta4l`, `gta4lwifi` or
+  `both`.
 - Never commit prebuilts, vendor blobs, firmware, `out/`, images or archives.
 - Record build and hardware results in [docs/validation.md](docs/validation.md).
 

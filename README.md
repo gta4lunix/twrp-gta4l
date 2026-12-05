@@ -24,8 +24,9 @@ VARIANT=gta4l scripts/build.sh
 # or: VARIANT=gta4lwifi scripts/build.sh
 ```
 
-The GitHub Actions workflow builds both variants. Full TWRP compile is a CI
-step; the static reconstruction checks already pass.
+The GitHub Actions workflow builds the variant you select: `gta4l`,
+`gta4lwifi` or both. Full TWRP compile is a CI step; the static reconstruction
+checks already pass.
 
 ## Documentation
 
