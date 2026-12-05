@@ -23,7 +23,10 @@ the first 8 bytes of `by-name/userdata`:
 
 The selected entries are normal Mount-screen checkboxes. Mount or unmount them
 there, or browse them with the file manager. The APFS entries are read-only,
-cannot be wiped or formatted, and are never offered in Wipe/Format.
+cannot be wiped or formatted, and are never offered in Wipe/Format. Because
+UniXNU mode has no Android `/data`, TWRP keeps its session settings under
+`/tmp` instead of showing a settings-storage mount error; those settings are
+not persistent across reboots.
 
 The current UniXNU userdata layout is:
 

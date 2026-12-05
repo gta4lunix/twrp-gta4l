@@ -106,7 +106,7 @@ index 184cb16..1f53bcd 100755
  		string cmd = "/system/bin/exfat-fuse -o big_writes,max_read=131072,max_write=131072 " + Actual_Block_Device + " " + Mount_Point;
  		LOGINFO("cmd: %s\n", cmd.c_str());
 diff --git a/partitionmanager.cpp b/partitionmanager.cpp
-index 2766b4c..c8ff002 100755
+index 2766b4c..aa44f28 100755
 --- a/partitionmanager.cpp
 +++ b/partitionmanager.cpp
 @@ -16,6 +16,12 @@
@@ -154,7 +154,7 @@ index 2766b4c..c8ff002 100755
  int TWPartitionManager::Process_Fstab(string Fstab_Filename, bool Display_Error, bool recovery_mode) {
  	FILE *fstabFile;
  	char fstab_line[MAX_FSTAB_LINE_LENGTH];
-@@ -440,6 +471,27 @@ clear:
+@@ -440,6 +471,33 @@ clear:
  	if (recovery_mode)
  		Process_Keymaster_Version(ven, false);
  	if (ven) ven->UnMount(Display_Error);
@@ -165,6 +165,12 @@ index 2766b4c..c8ff002 100755
 +	// and hides the read-only APFS entries. An unreadable or missing
 +	// partition defaults to Android.
 +	bool unixnu = Userdata_Is_Unixnu();
++	if (unixnu) {
++		// With Android /data hidden there is no settings partition. Keep the
++		// session settings in the writable ramdisk so GUI startup does not
++		// fail trying to mount /data/recovery.
++		DataManager::SetValue("tw_settings_path", "/tmp/");
++	}
 +	for (std::vector<TWPartition*>::iterator iter = Partitions.begin(); iter != Partitions.end();) {
 +		bool hide = unixnu ? ((*iter)->Mount_Point == "/data" || (*iter)->Mount_Point == "/storage")
 +		                   : ((*iter)->Fstab_File_System == "apfs");
@@ -182,3 +188,19 @@ index 2766b4c..c8ff002 100755
  	return true;
  }
  
+@@ -540,8 +598,13 @@ void TWPartitionManager::Setup_Fstab_Partitions(bool Display_Error) {
+ 		}
+ 
+ 	#ifdef TW_INCLUDE_CRYPTO
+-		DataManager::SetValue(TW_IS_ENCRYPTED, 1);
+-		Decrypt_Data();
++		// UniXNU mode hides /data because userdata is the SHNGROOT/APFS
++		// image, not Android storage. There is nothing to decrypt; keep the
++		// GUI out of the decrypt page.
++		if (Find_Partition_By_Path("/data") != NULL) {
++			DataManager::SetValue(TW_IS_ENCRYPTED, 1);
++			Decrypt_Data();
++		}
+ 	#endif
+ 
+ 		Update_System_Details();
